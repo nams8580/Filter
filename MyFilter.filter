@@ -1,7 +1,7 @@
 # ======================================================================
 # [DYNAMIC ECONOMY OVERLAY] NeverSink 4-VERY-STRICT + Live Economy
-# Updated: 2026-12-16 15:02 KST | League: Conquerors of Wraeclast
-# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.153D
+# Updated: 2026-12-16 15:49 KST | League: Conquerors of Wraeclast
+# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.154D
 # ======================================================================
 
 # [S+ 3D+] 화폐/거래소 품목
@@ -41,7 +41,7 @@ Show
 
 # [S 1D+] 화폐/거래소 품목
 Show
-    BaseType == "Ancient Crisis Fragment" "Ancient Jawbone" "Ancient Rib" "Concentrated Liquid Fear" "Concentrated Liquid Suffering" "Divine Orb" "Doedre's Undoing" "Faded Crisis Fragment" "Fracturing Orb" "Garukhan's Resolve" "Greater Rune of Alacrity" "Greater Rune of Leadership" "Head of the King" "Hyrri's Draw" "Idol of Ralakesh" "Idol of Sirrius" "Jiquani's Soul Core of Severing" "Kaom's Madness" "Kulemak's Invitation" "Kurgal's Gaze" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Origin Core" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Storm Rune" "Perfect Vision Rune" "Perfect Ward Rune" "Rabbit Idol" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Trickster's Shard" "Ulaman's Gaze" "Weathered Crisis Fragment" "Xesht's Reliquary Key"
+    BaseType == "An Audience with the King" "Ancient Crisis Fragment" "Ancient Jawbone" "Ancient Rib" "Concentrated Liquid Fear" "Concentrated Liquid Suffering" "Divine Orb" "Doedre's Undoing" "Faded Crisis Fragment" "Fracturing Orb" "Garukhan's Resolve" "Greater Rune of Alacrity" "Greater Rune of Leadership" "Head of the King" "Hyrri's Draw" "Idol of Ralakesh" "Idol of Sirrius" "Jiquani's Soul Core of Severing" "Kaom's Madness" "Kulemak's Invitation" "Kurgal's Gaze" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Origin Core" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Storm Rune" "Perfect Vision Rune" "Perfect Ward Rune" "Rabbit Idol" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Trickster's Shard" "Ulaman's Gaze" "Weathered Crisis Fragment" "Xesht's Reliquary Key"
     SetFontSize 43
     SetTextColor 255 255 255 255
     SetBorderColor 255 215 0 255
@@ -53,7 +53,7 @@ Show
 # [S 1D+] 고유 아이템 (확정 고가)
 Show
     Rarity Unique
-    BaseType == "Emerald" "Fierce Greathelm" "Gargantuan Mana Flask" "Glass Shank" "Morning Star" "Ornate Gauntlets" "Perching Staff" "Pronged Spear" "Runeforged Champion Cuirass" "Runeforged Composite Bow" "Runeforged Pointed Maul" "Runeforged Spiked Club" "Runeforged Vicious Talisman" "Runeforged Winged Spear" "Runemastered Crucible Tower Shield" "Runemastered Embossed Boots" "Runemastered Felt Cap" "Runemastered Hunting Shoes" "Runemastered Jade Tiara" "Runemastered Knight Armour" "Runemastered Lace Hood" "Runemastered Lattice Sandals" "Runemastered Riveted Mitts" "Runemastered Shaman Mantle" "Runemastered Silk Slippers" "Runemastered Studded Greatclub" "Runemastered Tense Crossbow" "Runemastered Tideseer Mantle" "Runemastered Veridical Chain" "Runemastered Vermeil Circlet" "Runemastered Woven Focus" "Stoic Sceptre" "Time-Lost Diamond"
+    BaseType == "Emerald" "Fierce Greathelm" "Gargantuan Mana Flask" "Morning Star" "Ornate Gauntlets" "Runeforged Champion Cuirass" "Runeforged Composite Bow" "Runeforged Cultist Greathammer" "Runeforged Hardwood Spear" "Runeforged Pointed Maul" "Runeforged Spiked Club" "Runeforged Studded Greatclub" "Runeforged Vicious Talisman" "Runeforged Warpick" "Runemastered Crucible Tower Shield" "Runemastered Embossed Boots" "Runemastered Felt Cap" "Runemastered Hunting Shoes" "Runemastered Jade Tiara" "Runemastered Knight Armour" "Runemastered Lace Hood" "Runemastered Lattice Sandals" "Runemastered Riveted Mitts" "Runemastered Shaman Mantle" "Runemastered Silk Slippers" "Runemastered Studded Greatclub" "Runemastered Tense Crossbow" "Runemastered Tideseer Mantle" "Runemastered Veridical Chain" "Runemastered Vermeil Circlet" "Runemastered Woven Focus" "Stoic Sceptre" "Time-Lost Diamond"
     SetFontSize 43
     SetTextColor 255 255 255 255
     SetBorderColor 255 215 0 255
@@ -73,6 +73,51 @@ Show
     MinimapIcon 1 Orange Circle
     PlayEffect Orange
     CustomAlertSoundOptional "1_currency_s.mp3" 300
+
+# [고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+ (ilvl 82+)
+Show
+    Mirrored False
+    Corrupted False
+    Rarity Normal
+    ItemLevel >= 82
+    BaseType == "Akoyan Spear" "Ancestral Tiara" "Antidote Charm" "Daggerfoot Shoes" "Dousing Charm" "Dueling Wand" "Flowing Raiment" "Flying Spear" "Gemini Crossbow" "Gold Amulet" "Gold Ring" "Golden Charm" "Lapis Amulet" "Obliterator Bow" "Paralysing Staff" "Plate Belt" "Polished Bracers" "Prismatic Ring" "Sacred Focus" "Sekhema Sandals" "Sinister Quarterstaff" "Sirenscale Gloves" "Sleek Jacket" "Soaring Spear" "Solar Amulet" "Staunching Charm" "Stellar Amulet" "Stone Charm" "Thawing Charm" "Topaz Ring" "Unset Ring" "Vile Robe" "Visceral Quiver" "Warmonger Bow"
+    SetFontSize 40
+    SetTextColor 0 255 230 255
+    SetBorderColor 0 255 230 255
+    SetBackgroundColor 15 55 65 245
+    MinimapIcon 1 Cyan Diamond
+    PlayEffect Cyan
+    PlayAlertSound 6 280
+
+# [고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+ (ilvl 81+)
+Show
+    Mirrored False
+    Corrupted False
+    Rarity Normal
+    ItemLevel >= 81
+    BaseType == "Ancestral Tiara" "Gold Amulet" "Gold Ring" "Golden Charm" "Ruby Charm" "Sacred Focus" "Sinister Quarterstaff" "Solar Amulet" "Stone Charm" "Thawing Charm" "Vile Robe"
+    SetFontSize 40
+    SetTextColor 0 255 230 255
+    SetBorderColor 0 255 230 255
+    SetBackgroundColor 15 55 65 245
+    MinimapIcon 1 Cyan Diamond
+    PlayEffect Cyan
+    PlayAlertSound 6 280
+
+# [고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+ (ilvl 79+)
+Show
+    Mirrored False
+    Corrupted False
+    Rarity Normal
+    ItemLevel >= 79
+    BaseType == "Golden Charm" "Sacred Focus"
+    SetFontSize 40
+    SetTextColor 0 255 230 255
+    SetBorderColor 0 255 230 255
+    SetBackgroundColor 15 55 65 245
+    MinimapIcon 1 Cyan Diamond
+    PlayEffect Cyan
+    PlayAlertSound 6 280
 
 # [찬스 베이스] 3디바인+ 고유템 공유 일반(Normal) 베이스
 Show
@@ -2184,6 +2229,22 @@ Hide # $type->hidelayer $tier->normalmagicendgame
 #	Class == "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"
 #	SetFontSize 18
 #	SetBackgroundColor 20 20 0 0
+
+# ======================================================================
+# [골드 수급용] 1~2칸 희귀 장신구 (ilvl 75+ / 무음 / 전용 연두색)
+# 엑조틱·특수·고티어 미확인(T2~T5) 장신구는 상단 네버싱크 규칙 그대로 유지
+# ======================================================================
+Show
+    Rarity Rare
+    ItemLevel >= 75
+    Width <= 2
+    Height <= 1
+    Class == "Amulets" "Belts" "Rings"
+    SetFontSize 36
+    SetTextColor 200 245 120 255
+    SetBorderColor 140 220 90 255
+    SetBackgroundColor 20 40 25 235
+    DisableDropSound True
 
 #===============================================================================================================
 # [[1400]] Endgame - Rare - Jewellery
