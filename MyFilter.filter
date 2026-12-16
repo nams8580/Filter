@@ -1,7 +1,7 @@
 # ======================================================================
 # [DYNAMIC ECONOMY OVERLAY] NeverSink 4-VERY-STRICT + Live Economy
-# Updated: 2026-12-16 15:49 KST | League: Conquerors of Wraeclast
-# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.154D
+# Updated: 2026-12-16 15:58 KST | League: Conquerors of Wraeclast
+# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.154D | Gold >= 300
 # ======================================================================
 
 # [S+ 3D+] 화폐/거래소 품목
@@ -328,6 +328,16 @@ Show # %D5 $type->gold $tier->stack3lvl !gold_pilemedium
 	SetTextColor 255 255 255 255
 	SetBorderColor 255 255 255 255
 	PlayEffect Orange Temp
+
+# [골드 수급용] 300골드 이상 바닥 골드 더미 표시 (기존 650 미만 숨김 완화)
+Show
+    StackSize >= 300
+    BaseType == "Gold"
+    SetFontSize 34
+    SetTextColor 235 215 140 255
+    SetBorderColor 180 150 60 220
+    SetBackgroundColor 20 20 0 215
+    DisableDropSound True
 
 Hide # %H3 $type->gold $tier->any !gold_pilesmall
 	BaseType == "Gold"
@@ -2539,6 +2549,19 @@ Show # %D4 $type->rare->salvagable $tier->qualityarmorany !itemproperty_salvage2
 #	Class == "Amulets" "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Rings" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"
 #	SetFontSize 35
 #	SetBorderColor 127 127 127
+
+# [골드 수급용] 소켓 달린 소형(2x2 이하) 희귀템 (ilvl 75+ / 무음 / 전용 연두색)
+Show
+    Rarity Rare
+    ItemLevel >= 75
+    Sockets > 0
+    Width <= 2
+    Height <= 2
+    SetFontSize 36
+    SetTextColor 200 245 120 255
+    SetBorderColor 140 220 90 255
+    SetBackgroundColor 20 40 25 235
+    DisableDropSound True
 
 #===============================================================================================================
 # [[1700]] Hide Layer 2 - Rare Gear
