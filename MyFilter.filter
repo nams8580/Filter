@@ -1,12 +1,12 @@
 # ======================================================================
 # [DYNAMIC ECONOMY OVERLAY] NeverSink 4-VERY-STRICT + Live Economy
-# Updated: 2026-12-16 14:45 KST | League: Conquerors of Wraeclast
-# Thresholds: S+ >= 3.0D | S >= 1.0D | Base >= 30Ex (0.153D)
+# Updated: 2026-12-16 14:56 KST | League: Conquerors of Wraeclast
+# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.153D
 # ======================================================================
 
 # [S+ 3D+] 화폐/거래소 품목
 Show
-    BaseType == "Aldur's Legacy" "Amanamu's Gaze" "Azmeri Reliquary Key" "Breachlord Sac" "Carved Majesty" "Concentrated Liquid Isolation" "Emergent Possibility" "Emergent Vigour" "Guatelitzi's Thesis" "Hinekora's Lock" "Jiquani's Soul Core of Radiance" "Jiquani's Thesis" "Mirror of Kalandra" "Omen of Chance" "Omen of Light" "Opiloti's Soul Core of Assault" "Perfect Flux" "Quipolatl's Thesis" "Raven's Reflection" "Raven-Touched Shard" "Ritualistic Reliquary Key" "Simulacrum" "Tangmazu's Reliquary Key" "Tecrod's Gaze" "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Zarokh's Reliquary Key: Against the Darkness"
+    BaseType == "Aldur's Legacy" "Amanamu's Gaze" "Atalui's Bloodletting" "Atziri's Communion" "Azmeri Reliquary Key" "Breachlord Sac" "Breachlord's Amalgam" "Breachlord's Rift" "Carved Majesty" "Concentrated Liquid Isolation" "Dialla's Desire" "Emergent Possibility" "Emergent Vigour" "Esh's Radiance" "Guatelitzi's Thesis" "Her Declaration" "Hinekora's Lock" "Jiquani's Soul Core of Radiance" "Jiquani's Thesis" "Khatal's Rejuvenation" "Medved's Felling" "Mirror of Kalandra" "Mórrigan's Insight" "Omen of Chance" "Omen of Light" "Opiloti's Soul Core of Assault" "Perfect Flux" "Quipolatl's Thesis" "Rakiata's Flow" "Raven's Reflection" "Raven-Touched Shard" "Rigwald's Ferocity" "Ritualistic Reliquary Key" "Seraph's Heart" "Sevira's Devotion" "Silas' Hunger" "Simulacrum" "Tangmazu's Reliquary Key" "Tecrod's Gaze" "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Tul's Stillness" "Uhtred's Augury" "Uhtred's Exodus" "Uhtred's Omen" "Uul-Netol's Embrace" "Vorana's Siege" "Xoph's Pyre" "Zarokh's Reliquary Key: Against the Darkness" "Zerphi's Infamy"
     SetFontSize 45
     SetTextColor 255 0 0 255
     SetBorderColor 255 0 255 255
@@ -15,9 +15,33 @@ Show
     PlayEffect Red
     CustomAlertSoundOptional "1_currency_s.mp3" 300
 
+# [S+ 3D+] 고유 아이템 (확정 고가)
+Show
+    Rarity Unique
+    BaseType == "Anemic Flask" "Chain Tiara" "Commander Sword" "Covetous Blade" "Cursed Blade" "Engraved Bracers" "Giant Maul" "Golden Charm" "Grand Manchettes" "Grand Regalia" "Heartwood Shortbow" "Incense Relic" "Intricate Crest Shield" "Lamellar Mail" "Maji Platemail" "Ornate Ringmail" "Plumed Cap" "Primed Quiver" "Ruby" "Runeforged Morning Star" "Runemastered Aberrant Sledge" "Runemastered Decorated Helm" "Runemastered Fierce Greathelm" "Runemastered Ornate Ringmail" "Runemastered Plumed Cap" "Runemastered Runic Fork" "Runemastered Smuggler Coat" "Runemastered Vampiric Longsword" "Runic Fork" "Sapphire" "Silver Charm" "Tethering Bands" "Trarthan Cannon" "Tribal Bow" "Unset Ring" "Vampiric Longsword" "Winged Dagger"
+    SetFontSize 45
+    SetTextColor 255 0 0 255
+    SetBorderColor 255 0 255 255
+    SetBackgroundColor 255 255 255 255
+    MinimapIcon 0 Red Star
+    PlayEffect Red
+    CustomAlertSoundOptional "1_currency_s.mp3" 300
+
+# [S+ 3D+] 고유 아이템 (멀티 베이스 - 고가 가능성)
+Show
+    Rarity Unique
+    BaseType == "Amber Amulet" "Bloodstone Amulet" "Diamond" "Heavy Belt" "Irradiated Tablet" "Jade Amulet" "Prismatic Ring" "Ring" "Shrine Sceptre" "Silk Robe" "Tribal Mask" "Utility Belt"
+    SetFontSize 45
+    SetTextColor 255 255 255 255
+    SetBorderColor 255 0 255 255
+    SetBackgroundColor 175 0 40 255
+    MinimapIcon 0 Purple Star
+    PlayEffect Purple
+    CustomAlertSoundOptional "1_currency_s.mp3" 300
+
 # [S 1D+] 화폐/거래소 품목
 Show
-    BaseType == "Ancient Crisis Fragment" "Ancient Jawbone" "Ancient Rib" "Concentrated Liquid Fear" "Concentrated Liquid Suffering" "Divine Orb" "Faded Crisis Fragment" "Fracturing Orb" "Greater Rune of Alacrity" "Greater Rune of Leadership" "Head of the King" "Idol of Ralakesh" "Idol of Sirrius" "Jiquani's Soul Core of Severing" "Kulemak's Invitation" "Kurgal's Gaze" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Origin Core" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Storm Rune" "Perfect Vision Rune" "Perfect Ward Rune" "Rabbit Idol" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Ulaman's Gaze" "Weathered Crisis Fragment" "Xesht's Reliquary Key"
+    BaseType == "Ancient Crisis Fragment" "Ancient Jawbone" "Ancient Rib" "Concentrated Liquid Fear" "Concentrated Liquid Suffering" "Divine Orb" "Doedre's Undoing" "Faded Crisis Fragment" "Fracturing Orb" "Garukhan's Resolve" "Greater Rune of Alacrity" "Greater Rune of Leadership" "Head of the King" "Hyrri's Draw" "Idol of Ralakesh" "Idol of Sirrius" "Jiquani's Soul Core of Severing" "Kaom's Madness" "Kulemak's Invitation" "Kurgal's Gaze" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Origin Core" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Storm Rune" "Perfect Vision Rune" "Perfect Ward Rune" "Rabbit Idol" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Trickster's Shard" "Ulaman's Gaze" "Weathered Crisis Fragment" "Xesht's Reliquary Key"
     SetFontSize 43
     SetTextColor 255 255 255 255
     SetBorderColor 255 215 0 255
@@ -26,11 +50,36 @@ Show
     PlayEffect Yellow
     CustomAlertSoundOptional "1_currency_s.mp3" 300
 
-# [찬스 베이스] 고가 고유템용 일반(Normal) 베이스
+# [S 1D+] 고유 아이템 (확정 고가)
 Show
-    Rarity Normal
+    Rarity Unique
+    BaseType == "Emerald" "Fierce Greathelm" "Gargantuan Mana Flask" "Glass Shank" "Morning Star" "Ornate Gauntlets" "Perching Staff" "Pronged Spear" "Runeforged Champion Cuirass" "Runeforged Composite Bow" "Runeforged Pointed Maul" "Runeforged Spiked Club" "Runeforged Vicious Talisman" "Runeforged Winged Spear" "Runemastered Crucible Tower Shield" "Runemastered Embossed Boots" "Runemastered Felt Cap" "Runemastered Hunting Shoes" "Runemastered Jade Tiara" "Runemastered Knight Armour" "Runemastered Lace Hood" "Runemastered Lattice Sandals" "Runemastered Riveted Mitts" "Runemastered Shaman Mantle" "Runemastered Silk Slippers" "Runemastered Studded Greatclub" "Runemastered Tense Crossbow" "Runemastered Tideseer Mantle" "Runemastered Veridical Chain" "Runemastered Vermeil Circlet" "Runemastered Woven Focus" "Stoic Sceptre" "Time-Lost Diamond"
+    SetFontSize 43
+    SetTextColor 255 255 255 255
+    SetBorderColor 255 215 0 255
+    SetBackgroundColor 235 80 20 255
+    MinimapIcon 0 Yellow Circle
+    PlayEffect Yellow
+    CustomAlertSoundOptional "1_currency_s.mp3" 300
+
+# [S 1D+] 고유 아이템 (멀티 베이스 - 고가 가능성)
+Show
+    Rarity Unique
+    BaseType == "Amethyst Ring" "Leather Vest" "Moulded Mitts" "Timeless Jewel" "Two-Stone Ring"
+    SetFontSize 43
+    SetTextColor 255 215 0 255
+    SetBorderColor 255 215 0 255
+    SetBackgroundColor 120 45 10 255
+    MinimapIcon 1 Orange Circle
+    PlayEffect Orange
+    CustomAlertSoundOptional "1_currency_s.mp3" 300
+
+# [찬스 베이스] 3디바인+ 고유템 공유 일반(Normal) 베이스
+Show
+    Mirrored False
     Corrupted False
-    BaseType == "Heavy Belt" "Sapphire Ring" "Stellar Amulet"
+    Rarity Normal
+    BaseType == "Amber Amulet" "Bloodstone Amulet" "Chain Tiara" "Commander Sword" "Covetous Blade" "Cursed Blade" "Engraved Bracers" "Giant Maul" "Grand Manchettes" "Grand Regalia" "Heartwood Shortbow" "Heavy Belt" "Intricate Crest Shield" "Jade Amulet" "Lamellar Mail" "Maji Platemail" "Ornate Ringmail" "Plumed Cap" "Primed Quiver" "Prismatic Ring" "Runeforged Morning Star" "Runemastered Aberrant Sledge" "Runemastered Decorated Helm" "Runemastered Fierce Greathelm" "Runemastered Ornate Ringmail" "Runemastered Plumed Cap" "Runemastered Runic Fork" "Runemastered Smuggler Coat" "Runemastered Vampiric Longsword" "Runic Fork" "Sapphire Ring" "Shrine Sceptre" "Silk Robe" "Stellar Amulet" "Tethering Bands" "Trarthan Cannon" "Tribal Bow" "Tribal Mask" "Unset Ring" "Utility Belt" "Vampiric Longsword" "Winged Dagger"
     SetFontSize 38
     SetTextColor 180 255 255 255
     SetBorderColor 0 210 210 255
