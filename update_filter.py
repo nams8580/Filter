@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/3.1 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/3.2 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -17,6 +17,12 @@ CACHE_FILE = Path("price_cache.json")
 # "3-STRICT" / "4-VERY-STRICT" (엔드게임 추천) / "5-UBER-STRICT" / "6-UBER-PLUS-STRICT"
 NEVERSINK_STRICTNESS = "4-VERY-STRICT"
 NEVERSINK_REPO_RAW = "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/main"
+
+# === 골드 수급용 1~2칸 희귀 아이템 설정 (소리 없음 / 전용 연두색) ===
+ENABLE_GOLD_VENDOR_RARES = True   # False로 바꾸면 기능 끄기
+GOLD_VENDOR_MIN_ILVL = 75         # 최소 아이템 레벨 (75 이상 권장)
+GOLD_VENDOR_MAX_WIDTH = 2         # 1: 1칸(반지·목걸이)만 / 2: 2칸(허리띠)까지 포함
+INCLUDE_GOLD_WANDS = False        # True로 바꾸면 숨겨지던 1x3 희귀 마법봉도 같은 색으로 표시
 
 # poe.ninja PoE 2 거래소(Exchange) 카테고리
 EXCHANGE_CATEGORIES = [
@@ -37,7 +43,7 @@ EXCHANGE_CATEGORIES = [
     "Talismans",
 ]
 
-# poe.ninja PoE 2 고유 아이템(Stash) 카테고리 — PoE 2는 복수형 필수
+# poe.ninja PoE 2 고유 아이템(Stash) 카테고리
 UNIQUE_CATEGORIES = [
     "UniqueWeapons",
     "UniqueArmours",
@@ -49,7 +55,6 @@ UNIQUE_CATEGORIES = [
     "UniqueTablets",
 ]
 
-# 찬스 오브로 노릴 수 있는 장비류 카테고리 (주얼/서판/유물/플라스크/부적 제외)
 CHANCEABLE_UNIQUE_CATEGORIES = {
     "UniqueWeapons",
     "UniqueArmours",
@@ -62,8 +67,8 @@ TIER_S_DIV = 1.0            # 1 디바인 이상 (S 강조 + 1_currency_s.mp3)
 BASE_MIN_EXALTED = 30.0     # 기준 표기용 (30 엑잘티드)
 
 # 이상치 방어 기준
-MIN_EXCHANGE_VOLUME = 2.0   # 화폐/거래소 품목 최소 거래량
-MIN_STASH_LISTINGS = 5      # 고유 아이템 최소 매물 수
+MIN_EXCHANGE_VOLUME = 2.0
+MIN_STASH_LISTINGS = 5
 
 # 시세와 무관하게 무조건 S+/S에 고정할 화폐
 ALWAYS_TIER_S_PLUS = {
@@ -80,7 +85,7 @@ MANUAL_CRAFT_BASES: dict[int, set[str]] = {
     # 예시: 82: {"Gemini Bow", "Warmonger Bow"},
 }
 
-# 찬스 오브용 고가 일반(Normal) 베이스 기본 고정 목록 (3D+ 고유템 베이스가 여기에 자동 추가됨)
+# 찬스 오브용 고가 일반(Normal) 베이스 기본 고정 목록
 MANUAL_CHANCE_BASES: set[str] = {
     "Stellar Amulet",
     "Heavy Belt",
@@ -123,10 +128,10 @@ def load_latest_neversink_base() -> str:
 
 
 def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
-    """네버싱크 [[0700]] Economy Crafting Bases 구간에서 활성화된 ilvl별 고가 베이스 추출"""
+    """네버싱크 [[0700]] Economy Crafting Bases 실제 본문에서 활성화된 ilvl별 고가 베이스 추출"""
     result: dict[int, set[str]] = defaultdict(set)
     match = re.search(
-        r"#\s*\[\[0700\]\].*?(?=#\s*\[\[0800\]\])",
+        r"#={10,}\r?\n#\s*\[\[0700\]\].*?(?=#={10,}\r?\n#\s*\[\[0800\]\])",
         base_text,
         flags=re.DOTALL,
     )
@@ -134,7 +139,6 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
         return result
 
     section = match.group(0)
-    # 빈 줄 기준으로 블록 분리 (주석 처리된 #Show 블록은 자동 제외)
     for block in re.split(r"\r?\n\s*\r?\n", section):
         lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
         if not lines or not lines[0].startswith("Show"):
@@ -148,6 +152,69 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
         result[ilvl].update(names)
 
     return result
+
+
+def inject_before_section(base_text: str, section_code: str, snippet: str) -> str:
+    """목차가 아닌 네버싱크 실제 본문 섹션([[xxxx]]) 바로 위에 커스텀 규칙 삽입"""
+    if not snippet.strip():
+        return base_text
+    pattern = rf"(#={{10,}}\r?\n#\s*\[\[{section_code}\]\])"
+    new_text, count = re.subn(
+        pattern,
+        lambda m: snippet.rstrip() + "\n\n" + m.group(1),
+        base_text,
+        count=1,
+    )
+    if count == 0:
+        print(f"[경고] 네버싱크 [[{section_code}]] 섹션을 찾지 못해 삽입을 건너뛰었습니다.")
+    return new_text
+
+
+def build_gold_vendor_blocks() -> tuple[str, str]:
+    """골드 수급용 1~2칸 희귀 장신구 블록과 선택적 1x3 마법봉 블록 생성 (무음 / 연두색)"""
+    if not ENABLE_GOLD_VENDOR_RARES:
+        return "", ""
+
+    jewellery_block = "\n".join(
+        [
+            "# ======================================================================",
+            f"# [골드 수급용] 1~{GOLD_VENDOR_MAX_WIDTH}칸 희귀 장신구 (ilvl {GOLD_VENDOR_MIN_ILVL}+ / 무음 / 전용 연두색)",
+            "# 엑조틱·특수·고티어 미확인(T2~T5) 장신구는 상단 네버싱크 규칙 그대로 유지",
+            "# ======================================================================",
+            "Show",
+            "    Rarity Rare",
+            f"    ItemLevel >= {GOLD_VENDOR_MIN_ILVL}",
+            f"    Width <= {GOLD_VENDOR_MAX_WIDTH}",
+            "    Height <= 1",
+            '    Class == "Amulets" "Belts" "Rings"',
+            "    SetFontSize 36",
+            "    SetTextColor 200 245 120 255",
+            "    SetBorderColor 140 220 90 255",
+            "    SetBackgroundColor 20 40 25 235",
+            "    DisableDropSound True",
+        ]
+    )
+
+    wand_block = ""
+    if INCLUDE_GOLD_WANDS:
+        wand_block = "\n".join(
+            [
+                f"# [골드 수급용] 숨겨지던 1x3 희귀 마법봉 구조 (ilvl {GOLD_VENDOR_MIN_ILVL}+ / 무음 / 전용 연두색)",
+                "Show",
+                "    Rarity Rare",
+                f"    ItemLevel >= {GOLD_VENDOR_MIN_ILVL}",
+                "    Width <= 1",
+                "    Height <= 3",
+                '    Class == "Wands"',
+                "    SetFontSize 36",
+                "    SetTextColor 200 245 120 255",
+                "    SetBorderColor 140 220 90 255",
+                "    SetBackgroundColor 20 40 25 235",
+                "    DisableDropSound True",
+            ]
+        )
+
+    return jewellery_block, wand_block
 
 
 def load_cache() -> dict:
@@ -179,7 +246,6 @@ def to_divine_value(raw_val: float, core: dict) -> float:
 
 
 def extract_stash_divine_value(line: dict, core: dict, divine_per_exalted: float) -> float | None:
-    """PoE 2 Stash API의 다양한 가격 필드(divineValue / primaryValue / exaltedValue) 안전 파싱"""
     if line.get("divineValue") is not None:
         return float(line["divineValue"])
     if line.get("primaryValue") is not None:
@@ -190,7 +256,6 @@ def extract_stash_divine_value(line: dict, core: dict, divine_per_exalted: float
 
 
 def safe_price(cache_key: str, new_val: float | None, is_reliable: bool, cache: dict) -> float | None:
-    """이상치 방어: 거래량/매물이 부족하거나 0 이하 비정상 값이면 직전 캐시 유지"""
     prev = cache.get(cache_key)
     if new_val is None or new_val <= 0 or not is_reliable:
         return prev
@@ -237,7 +302,7 @@ def main():
     cache = load_cache()
     base_text = load_latest_neversink_base()
 
-    # 1. 화폐/거래소 품목 수집 (1디바인 이상만 상단 오버레이에 배정)
+    # 1. 화폐/거래소 품목 수집
     ex_s_plus = set(ALWAYS_TIER_S_PLUS)
     ex_s = set(ALWAYS_TIER_S) - ex_s_plus
     divine_per_exalted = cache.get("__rate_divine_per_exalted__", 0.01)
@@ -253,7 +318,6 @@ def main():
         lines = data.get("lines", [])
         if not lines:
             continue
-        print(f"[수집] Exchange/{cat}: {len(lines)}개 항목")
 
         core = data.get("core", {})
         id_to_name = {
@@ -287,8 +351,7 @@ def main():
     ex_s -= ex_s_plus
     base_30ex_div = BASE_MIN_EXALTED * divine_per_exalted
 
-    # 2. 고유 아이템 수집 & 멀티 베이스 판별 (PoE 2 복수형 카테고리 적용)
-    # base_type -> list of (unique_name, divine_price, is_chanceable)
+    # 2. 고유 아이템 수집 & 멀티 베이스 판별
     unique_by_base: dict[str, list[tuple[str, float, bool]]] = defaultdict(list)
 
     for cat in UNIQUE_CATEGORIES:
@@ -300,7 +363,6 @@ def main():
             continue
 
         lines = data.get("lines", [])
-        print(f"[수집] Stash/{cat}: {len(lines)}개 항목")
         if not lines:
             continue
 
@@ -345,14 +407,14 @@ def main():
             else:
                 uq_s_pure.add(base)
 
-    # 3. 크래프팅 베이스 (네버싱크 [0700] 시세 베이스 자동 추출 + 수동 30엑잘+ 베이스 병합)
+    # 3. 네버싱크 [0700] 고가 크래프팅 베이스 추출 + 수동 30Ex+ 병합
     eco_craft_bases = extract_neversink_eco_bases(base_text)
     for ilvl, names in MANUAL_CRAFT_BASES.items():
         eco_craft_bases[ilvl].update(names)
 
     save_cache(cache)
 
-    # 4. 스타일 프리셋 (1디바인 이상 전체에 1_currency_s.mp3 적용)
+    # 4. 스타일 프리셋
     STYLE_S_PLUS = [
         "SetFontSize 45",
         "SetTextColor 255 0 0 255",
@@ -430,15 +492,21 @@ def main():
         "# ======================================================================\n",
     ]
 
+    # 5. 네버싱크 본문에 골드 수급용 1~2칸(및 선택적 마법봉) 규칙 삽입
+    gold_jewellery_block, gold_wand_block = build_gold_vendor_blocks()
+    patched_base = inject_before_section(base_text, "1400", gold_jewellery_block)
+    patched_base = inject_before_section(patched_base, "1700", gold_wand_block)
+
     overlay_text = "\n".join(part for part in overlay_parts if part)
-    OUTPUT_FILTER_FILE.write_text(overlay_text + "\n" + base_text, encoding="utf-8")
+    OUTPUT_FILTER_FILE.write_text(overlay_text + "\n" + patched_base, encoding="utf-8")
 
     total_craft = sum(len(v) for v in eco_craft_bases.values())
     print(
         f"[{league}] 병합 완료 | "
         f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티) | "
         f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티) | "
-        f"크래프팅 베이스: {total_craft} / 찬스 베이스: {len(auto_chance_bases)}"
+        f"크래프팅 베이스: {total_craft} / 찬스 베이스: {len(auto_chance_bases)} | "
+        f"골드 수급용(ilvl {GOLD_VENDOR_MIN_ILVL}+, 최대 {GOLD_VENDOR_MAX_WIDTH}칸, 마법봉={INCLUDE_GOLD_WANDS})"
     )
 
 
