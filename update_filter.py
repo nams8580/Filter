@@ -1,12 +1,13 @@
 import datetime
 import json
+import re
 import urllib.parse
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/3.0 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/3.1 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -17,40 +18,52 @@ CACHE_FILE = Path("price_cache.json")
 NEVERSINK_STRICTNESS = "4-VERY-STRICT"
 NEVERSINK_REPO_RAW = "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/main"
 
-# poe.ninja PoE 2 카테고리 (존재하지 않는 카테고리는 자동 스킵)
+# poe.ninja PoE 2 거래소(Exchange) 카테고리
 EXCHANGE_CATEGORIES = [
     "Currency",
     "Fragments",
+    "Abyss",
+    "LineageGems",
+    "LineageSupportGems",
     "Essences",
     "SoulCores",
+    "Idols",
     "Runes",
     "Ritual",
-    "Delirium",
     "Expedition",
+    "Delirium",
+    "Breach",
     "Ultimatum",
-    "Idols",
-    "Abyss",
     "Talismans",
 ]
+
+# poe.ninja PoE 2 고유 아이템(Stash) 카테고리 — PoE 2는 복수형 필수
 UNIQUE_CATEGORIES = [
-    "UniqueWeapon",
-    "UniqueArmour",
-    "UniqueAccessory",
-    "UniqueFlask",
-    "UniqueJewel",
-    "UniqueRelic",
+    "UniqueWeapons",
+    "UniqueArmours",
+    "UniqueAccessories",
+    "UniqueFlasks",
+    "UniqueCharms",
+    "UniqueJewels",
+    "UniqueSanctumRelics",
+    "UniqueTablets",
 ]
-BASE_CATEGORIES = ["BaseType"]
+
+# 찬스 오브로 노릴 수 있는 장비류 카테고리 (주얼/서판/유물/플라스크/부적 제외)
+CHANCEABLE_UNIQUE_CATEGORIES = {
+    "UniqueWeapons",
+    "UniqueArmours",
+    "UniqueAccessories",
+}
 
 # 가격 컷라인
 TIER_S_PLUS_DIV = 3.0       # 3 디바인 이상 (S+ 초강조 + 1_currency_s.mp3)
 TIER_S_DIV = 1.0            # 1 디바인 이상 (S 강조 + 1_currency_s.mp3)
-BASE_MIN_EXALTED = 30.0     # 크래프팅 베이스 표기 기준 (30 엑잘티드 이상)
-DEFAULT_CRAFT_ILVL = 81     # API에 레벨 정보가 없는 크래프팅 베이스 기본 ilvl 컷
+BASE_MIN_EXALTED = 30.0     # 기준 표기용 (30 엑잘티드)
 
 # 이상치 방어 기준
 MIN_EXCHANGE_VOLUME = 2.0   # 화폐/거래소 품목 최소 거래량
-MIN_STASH_LISTINGS = 5      # 고유/베이스 최소 매물 수
+MIN_STASH_LISTINGS = 5      # 고유 아이템 최소 매물 수
 
 # 시세와 무관하게 무조건 S+/S에 고정할 화폐
 ALWAYS_TIER_S_PLUS = {
@@ -62,12 +75,12 @@ ALWAYS_TIER_S = {
     "Perfect Jeweller's Orb",
 }
 
-# API에 누락될 경우 수동으로 30엑잘+ 표기할 크래프팅 베이스 (ilvl: {베이스명})
+# 네버싱크 [0700] 외에 본인이 추가로 30엑잘+ 표기할 크래프팅 베이스 (ilvl: {베이스명})
 MANUAL_CRAFT_BASES: dict[int, set[str]] = {
-    # 예시: 82: {"Gemini Bow"},
+    # 예시: 82: {"Gemini Bow", "Warmonger Bow"},
 }
 
-# 찬스 오브용 고가 일반(Normal) 베이스 수동 추가 (레벨 무관)
+# 찬스 오브용 고가 일반(Normal) 베이스 기본 고정 목록 (3D+ 고유템 베이스가 여기에 자동 추가됨)
 MANUAL_CHANCE_BASES: set[str] = {
     "Stellar Amulet",
     "Heavy Belt",
@@ -109,6 +122,34 @@ def load_latest_neversink_base() -> str:
     raise RuntimeError("네버싱크 원본을 다운로드하지 못했고 백업 파일도 없습니다.")
 
 
+def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
+    """네버싱크 [[0700]] Economy Crafting Bases 구간에서 활성화된 ilvl별 고가 베이스 추출"""
+    result: dict[int, set[str]] = defaultdict(set)
+    match = re.search(
+        r"#\s*\[\[0700\]\].*?(?=#\s*\[\[0800\]\])",
+        base_text,
+        flags=re.DOTALL,
+    )
+    if not match:
+        return result
+
+    section = match.group(0)
+    # 빈 줄 기준으로 블록 분리 (주석 처리된 #Show 블록은 자동 제외)
+    for block in re.split(r"\r?\n\s*\r?\n", section):
+        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        if not lines or not lines[0].startswith("Show"):
+            continue
+        ilvl_m = re.search(r"ItemLevel\s*>=\s*(\d+)", block)
+        bt_m = re.search(r"BaseType\s*==\s*(.+)", block)
+        if not ilvl_m or not bt_m:
+            continue
+        ilvl = int(ilvl_m.group(1))
+        names = re.findall(r'"([^"]+)"', bt_m.group(1))
+        result[ilvl].update(names)
+
+    return result
+
+
 def load_cache() -> dict:
     if CACHE_FILE.exists():
         try:
@@ -135,6 +176,17 @@ def to_divine_value(raw_val: float, core: dict) -> float:
         rate = float(div_rate)
         return raw_val * rate if rate < 1 else raw_val / rate
     return raw_val
+
+
+def extract_stash_divine_value(line: dict, core: dict, divine_per_exalted: float) -> float | None:
+    """PoE 2 Stash API의 다양한 가격 필드(divineValue / primaryValue / exaltedValue) 안전 파싱"""
+    if line.get("divineValue") is not None:
+        return float(line["divineValue"])
+    if line.get("primaryValue") is not None:
+        return to_divine_value(float(line["primaryValue"]), core)
+    if line.get("exaltedValue") is not None and divine_per_exalted > 0:
+        return float(line["exaltedValue"]) * divine_per_exalted
+    return None
 
 
 def safe_price(cache_key: str, new_val: float | None, is_reliable: bool, cache: dict) -> float | None:
@@ -171,7 +223,7 @@ def make_ilvl_base_blocks(tier_label: str, by_ilvl: dict[int, set[str]], styles:
         blocks.append(
             make_block(
                 f"{tier_label} (ilvl {ilvl}+)",
-                ["Rarity <= Rare", "Corrupted False", f"ItemLevel >= {ilvl}"],
+                ["Mirrored False", "Corrupted False", "Rarity Normal", f"ItemLevel >= {ilvl}"],
                 styles,
                 items,
             )
@@ -183,6 +235,7 @@ def main():
     league = get_current_league()
     encoded_league = urllib.parse.quote(league)
     cache = load_cache()
+    base_text = load_latest_neversink_base()
 
     # 1. 화폐/거래소 품목 수집 (1디바인 이상만 상단 오버레이에 배정)
     ex_s_plus = set(ALWAYS_TIER_S_PLUS)
@@ -197,6 +250,11 @@ def main():
             print(f"[스킵] Exchange/{cat}: {e}")
             continue
 
+        lines = data.get("lines", [])
+        if not lines:
+            continue
+        print(f"[수집] Exchange/{cat}: {len(lines)}개 항목")
+
         core = data.get("core", {})
         id_to_name = {
             item["id"]: item["name"]
@@ -204,7 +262,7 @@ def main():
             if "id" in item and "name" in item
         }
 
-        for line in data.get("lines", []):
+        for line in lines:
             name = id_to_name.get(line.get("id"))
             if not name:
                 continue
@@ -229,8 +287,9 @@ def main():
     ex_s -= ex_s_plus
     base_30ex_div = BASE_MIN_EXALTED * divine_per_exalted
 
-    # 2. 고유 아이템 수집 & 멀티 베이스 판별 (1디바인 미만은 오버레이 제외 -> 네버싱크 원복)
-    unique_by_base: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    # 2. 고유 아이템 수집 & 멀티 베이스 판별 (PoE 2 복수형 카테고리 적용)
+    # base_type -> list of (unique_name, divine_price, is_chanceable)
+    unique_by_base: dict[str, list[tuple[str, float, bool]]] = defaultdict(list)
 
     for cat in UNIQUE_CATEGORIES:
         url = f"https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={encoded_league}&type={cat}"
@@ -240,31 +299,42 @@ def main():
             print(f"[스킵] Stash/{cat}: {e}")
             continue
 
+        lines = data.get("lines", [])
+        print(f"[수집] Stash/{cat}: {len(lines)}개 항목")
+        if not lines:
+            continue
+
         core = data.get("core", {})
-        for line in data.get("lines", []):
+        is_chanceable = cat in CHANCEABLE_UNIQUE_CATEGORIES
+
+        for line in lines:
             u_name = line.get("name")
             base = line.get("baseType")
             if not u_name or not base:
                 continue
 
-            raw_val = line.get("primaryValue")
-            if raw_val is None:
-                raw_val = line.get("divineValue")
-            listings = int(line.get("listingCount") or line.get("count") or 0)
-            div_val = to_divine_value(float(raw_val), core) if raw_val is not None else None
+            div_val = extract_stash_divine_value(line, core, divine_per_exalted)
+            raw_count = line.get("listingCount")
+            if raw_count is None:
+                raw_count = line.get("count")
+            is_reliable = (int(raw_count) >= MIN_STASH_LISTINGS) if raw_count is not None else True
 
-            price = safe_price(f"uq:{u_name}|{base}", div_val, listings >= MIN_STASH_LISTINGS, cache)
+            price = safe_price(f"uq:{u_name}|{base}", div_val, is_reliable, cache)
             if price is not None:
-                unique_by_base[base].append((u_name, price))
+                unique_by_base[base].append((u_name, price, is_chanceable))
 
     uq_s_plus_pure, uq_s_plus_multi = set(), set()
     uq_s_pure, uq_s_multi = set(), set()
+    auto_chance_bases = set(MANUAL_CHANCE_BASES)
 
     for base, entries in unique_by_base.items():
-        prices = [p for _, p in entries]
+        prices = [p for _, p, _ in entries]
         max_p, min_p = max(prices), min(prices)
+        can_chance = any(c for _, p, c in entries if p >= TIER_S_PLUS_DIV)
 
         if max_p >= TIER_S_PLUS_DIV:
+            if can_chance and base != "Ring":
+                auto_chance_bases.add(base)
             if len(entries) > 1 and min_p < TIER_S_PLUS_DIV:
                 uq_s_plus_multi.add(base)
             else:
@@ -275,49 +345,10 @@ def main():
             else:
                 uq_s_pure.add(base)
 
-    # 3. 30 엑잘티드 이상 베이스 아이템 수집 (ItemLevel별 분류)
-    base_s_plus: dict[int, set[str]] = defaultdict(set)
-    base_s: dict[int, set[str]] = defaultdict(set)
-    base_30ex: dict[int, set[str]] = defaultdict(set)
-
+    # 3. 크래프팅 베이스 (네버싱크 [0700] 시세 베이스 자동 추출 + 수동 30엑잘+ 베이스 병합)
+    eco_craft_bases = extract_neversink_eco_bases(base_text)
     for ilvl, names in MANUAL_CRAFT_BASES.items():
-        base_30ex[ilvl].update(names)
-
-    for cat in BASE_CATEGORIES:
-        url = f"https://poe.ninja/poe2/api/economy/stash/current/item/overview?league={encoded_league}&type={cat}"
-        try:
-            data = fetch_json(url)
-        except Exception as e:
-            print(f"[스킵] Stash/{cat}: {e}")
-            continue
-
-        core = data.get("core", {})
-        for line in data.get("lines", []):
-            base = line.get("baseType") or line.get("name")
-            if not base:
-                continue
-
-            ilvl = int(line.get("levelRequired") or DEFAULT_CRAFT_ILVL)
-            raw_val = line.get("primaryValue")
-            if raw_val is None:
-                raw_val = line.get("divineValue")
-            listings = int(line.get("listingCount") or line.get("count") or 0)
-            div_val = to_divine_value(float(raw_val), core) if raw_val is not None else None
-
-            price = safe_price(f"base:{base}|{ilvl}", div_val, listings >= MIN_STASH_LISTINGS, cache)
-            if price is None:
-                continue
-
-            if price >= TIER_S_PLUS_DIV:
-                base_s_plus[ilvl].add(base)
-            elif price >= TIER_S_DIV:
-                base_s[ilvl].add(base)
-            elif price >= base_30ex_div:
-                base_30ex[ilvl].add(base)
-
-    for ilvl in set(base_s.keys()) | set(base_30ex.keys()):
-        base_s[ilvl] -= base_s_plus[ilvl]
-        base_30ex[ilvl] -= (base_s_plus[ilvl] | base_s[ilvl])
+        eco_craft_bases[ilvl].update(names)
 
     save_cache(cache)
 
@@ -384,36 +415,30 @@ def main():
         "# ======================================================================",
         f"# [DYNAMIC ECONOMY OVERLAY] NeverSink {NEVERSINK_STRICTNESS} + Live Economy",
         f"# Updated: {now_kst} | League: {league}",
-        f"# Thresholds: S+ >= {TIER_S_PLUS_DIV}D | S >= {TIER_S_DIV}D | Base >= {int(BASE_MIN_EXALTED)}Ex ({base_30ex_div:.3f}D)",
+        f"# Thresholds: S+ >= {TIER_S_PLUS_DIV}D | S >= {TIER_S_DIV}D | 30Ex ≈ {base_30ex_div:.3f}D",
         "# ======================================================================\n",
         make_block("[S+ 3D+] 화폐/거래소 품목", [], STYLE_S_PLUS, ex_s_plus),
         make_block("[S+ 3D+] 고유 아이템 (확정 고가)", ["Rarity Unique"], STYLE_S_PLUS, uq_s_plus_pure),
         make_block("[S+ 3D+] 고유 아이템 (멀티 베이스 - 고가 가능성)", ["Rarity Unique"], STYLE_S_PLUS_MULTI, uq_s_plus_multi),
-        *make_ilvl_base_blocks("[S+ 3D+] 크래프팅 베이스", base_s_plus, STYLE_S_PLUS),
         make_block("[S 1D+] 화폐/거래소 품목", [], STYLE_S, ex_s),
         make_block("[S 1D+] 고유 아이템 (확정 고가)", ["Rarity Unique"], STYLE_S, uq_s_pure),
         make_block("[S 1D+] 고유 아이템 (멀티 베이스 - 고가 가능성)", ["Rarity Unique"], STYLE_S_MULTI, uq_s_multi),
-        *make_ilvl_base_blocks("[S 1D+] 크래프팅 베이스", base_s, STYLE_S),
-        *make_ilvl_base_blocks("[30Ex+] 크래프팅 베이스", base_30ex, STYLE_BASE_30EX),
-        make_block("[찬스 베이스] 고가 고유템용 일반(Normal) 베이스", ["Rarity Normal", "Corrupted False"], STYLE_CHANCE_BASE, MANUAL_CHANCE_BASES),
+        *make_ilvl_base_blocks("[고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+", eco_craft_bases, STYLE_BASE_30EX),
+        make_block("[찬스 베이스] 3디바인+ 고유템 공유 일반(Normal) 베이스", ["Mirrored False", "Corrupted False", "Rarity Normal"], STYLE_CHANCE_BASE, auto_chance_bases),
         "# ======================================================================",
         "# [END OF DYNAMIC OVERLAY] 아래부터 NeverSink 원본 엔드게임 필터 시작",
         "# ======================================================================\n",
     ]
 
     overlay_text = "\n".join(part for part in overlay_parts if part)
-    base_text = load_latest_neversink_base()
-
     OUTPUT_FILTER_FILE.write_text(overlay_text + "\n" + base_text, encoding="utf-8")
 
-    total_b_sp = sum(len(v) for v in base_s_plus.values())
-    total_b_s = sum(len(v) for v in base_s.values())
-    total_b_30 = sum(len(v) for v in base_30ex.values())
+    total_craft = sum(len(v) for v in eco_craft_bases.values())
     print(
-        f"[{league}] 네버싱크 병합 완료 | "
-        f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티), 베이스 {total_b_sp} | "
-        f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티), 베이스 {total_b_s} | "
-        f"30Ex+ 베이스: {total_b_30}"
+        f"[{league}] 병합 완료 | "
+        f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티) | "
+        f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티) | "
+        f"크래프팅 베이스: {total_craft} / 찬스 베이스: {len(auto_chance_bases)}"
     )
 
 
