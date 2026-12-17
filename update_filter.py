@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/3.3 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/3.4 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -25,6 +25,16 @@ GOLD_VENDOR_MIN_ILVL = 75             # 골드용 희귀템 최소 아이템 레
 GOLD_VENDOR_MAX_WIDTH = 2             # 1: 1칸(반지·목걸이)만 / 2: 2칸(허리띠)까지 포함
 INCLUDE_GOLD_SOCKETED_SMALL = True    # True: 소켓 달린 2x2 이하 희귀템도 연두색 무음 표시
 INCLUDE_GOLD_WANDS = False            # True: 숨겨지던 1x3 희귀 마법봉도 연두색 무음 표시
+
+# === 패치로 삭제·변경된 구버전 베이스 자동 제거 목록 ===
+DEPRECATED_BASETYPES = {
+    "Crimson Copper",
+}
+
+# === 고가 고유템 베이스 오탐 방지: 상단 1D+/3D+ 고유 블록에서 제외할 베이스 ===
+IGNORED_UNIQUE_BASES = {
+    "Amethyst Ring",
+}
 
 # poe.ninja PoE 2 거래소(Exchange) 카테고리
 EXCHANGE_CATEGORIES = [
@@ -70,7 +80,7 @@ BASE_MIN_EXALTED = 30.0     # 기준 표기용 (30 엑잘티드)
 
 # 이상치 방어 기준
 MIN_EXCHANGE_VOLUME = 2.0
-MIN_STASH_LISTINGS = 5
+MIN_STASH_LISTINGS = 15
 
 # 시세와 무관하게 무조건 S+/S에 고정할 화폐
 ALWAYS_TIER_S_PLUS = {
@@ -152,6 +162,17 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
         result[ilvl].update(names)
 
     return result
+
+
+def remove_deprecated_basetypes(text: str) -> str:
+    """패치로 삭제·변경되어 오류를 유발하는 BaseType 문자열을 필터에서 자동 제거"""
+    for item in DEPRECATED_BASETYPES:
+        text = (
+            text.replace(f' "{item}"', "")
+            .replace(f'"{item}" ', "")
+            .replace(f'"{item}"', "")
+        )
+    return text
 
 
 def patch_gold_stack_threshold(base_text: str) -> str:
@@ -422,7 +443,7 @@ def main():
         for line in lines:
             u_name = line.get("name")
             base = line.get("baseType")
-            if not u_name or not base:
+            if not u_name or not base or base in IGNORED_UNIQUE_BASES:
                 continue
 
             div_val = extract_stash_divine_value(line, core, divine_per_exalted)
@@ -440,6 +461,8 @@ def main():
     auto_chance_bases = set(MANUAL_CHANCE_BASES)
 
     for base, entries in unique_by_base.items():
+        if base in IGNORED_UNIQUE_BASES:
+            continue
         prices = [p for _, p, _ in entries]
         max_p, min_p = max(prices), min(prices)
         can_chance = any(c for _, p, c in entries if p >= TIER_S_PLUS_DIV)
@@ -542,8 +565,9 @@ def main():
         "# ======================================================================\n",
     ]
 
-    # 5. 네버싱크 본문에 바닥 골드 완화 + 골드 수급용 희귀템 규칙 삽입
-    patched_base = patch_gold_stack_threshold(base_text)
+    # 5. 네버싱크 본문에 삭제 베이스 제거 + 바닥 골드 완화 + 골드 수급용 희귀템 규칙 삽입
+    patched_base = remove_deprecated_basetypes(base_text)
+    patched_base = patch_gold_stack_threshold(patched_base)
     gold_jewellery_block, gold_extra_block = build_gold_vendor_blocks()
     patched_base = inject_before_section(patched_base, "1400", gold_jewellery_block)
     patched_base = inject_before_section(patched_base, "1700", gold_extra_block)
