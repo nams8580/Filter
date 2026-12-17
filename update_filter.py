@@ -146,7 +146,7 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
     """네버싱크 [[0700]] Economy Crafting Bases 실제 본문에서 활성화된 ilvl별 고가 베이스 추출"""
     result: dict[int, set[str]] = defaultdict(set)
     match = re.search(
-        r"#={10,}\r?\n#\s*[[0700]].*?(?=#={10,}\r?\n#\s*[[0800]])",
+        r"#={10,}\r?\n#\s*\[\[0700\]\].*?(?=#={10,}\r?\n#\s*\[\[0800\]\])",
         base_text,
         flags=re.DOTALL,
     )
@@ -569,4 +569,32 @@ def main():
         make_block("[S 1D+] 화폐/거래소 품목", [], STYLE_S, ex_s),
         make_block("[S 1D+] 고유 아이템 (확정 고가)", ["Rarity Unique"], STYLE_S, uq_s_pure),
         make_block("[S 1D+] 고유 아이템 (멀티 베이스 - 고가 가능성)", ["Rarity Unique"], STYLE_S_MULTI, uq_s_multi),
-        *make_ilvl_base_blocks("[고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+", eco_craft_bases,
+        *make_ilvl_base_blocks("[고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+", eco_craft_bases, STYLE_BASE_30EX),
+        make_block("[찬스 베이스] 3디바인+ 고유템 공유 일반(Normal) 베이스", ["Mirrored False", "Corrupted False", "Rarity Normal"], STYLE_CHANCE_BASE, auto_chance_bases),
+        "# ======================================================================",
+        "# [END OF DYNAMIC OVERLAY] 아래부터 NeverSink 원본 엔드게임 필터 시작",
+        "# ======================================================================\n",
+    ]
+
+    # 5. 네버싱크 본문에 삭제 베이스 제거 + 바닥 골드 완화 + 골드 수급용 희귀템 규칙 삽입
+    patched_base = remove_deprecated_basetypes(base_text)
+    patched_base = patch_gold_stack_threshold(patched_base)
+    gold_jewellery_block, gold_extra_block = build_gold_vendor_blocks()
+    patched_base = inject_before_section(patched_base, "1400", gold_jewellery_block)
+    patched_base = inject_before_section(patched_base, "1700", gold_extra_block)
+
+    overlay_text = "\n".join(part for part in overlay_parts if part)
+    OUTPUT_FILTER_FILE.write_text(overlay_text + "\n" + patched_base, encoding="utf-8")
+
+    total_craft = sum(len(v) for v in eco_craft_bases.values())
+    print(
+        f"[{league}] 병합 완료 | "
+        f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티) | "
+        f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티) | "
+        f"크래프팅 베이스: {total_craft} / 찬스 베이스: {len(auto_chance_bases)} | "
+        f"골드({GOLD_MIN_STACK}+), 소형소켓={INCLUDE_GOLD_SOCKETED_SMALL}, 마법봉={INCLUDE_GOLD_WANDS}"
+    )
+
+
+if __name__ == "__main__":
+    main()
