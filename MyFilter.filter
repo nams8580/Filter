@@ -1,7 +1,7 @@
 # ======================================================================
 # [DYNAMIC ECONOMY OVERLAY] NeverSink 4-VERY-STRICT + Live Economy + Fubgun Tuning
-# Updated: 2026-12-21 16:44 KST | League: Conquerors of Wraeclast
-# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.096D | Gold >= 300
+# Updated: 2026-12-21 21:40 KST | League: Conquerors of Wraeclast
+# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.101D | Gold >= 300
 # ======================================================================
 
 # [S티어 고정] 일반(Normal) 고가 베이스
@@ -32,7 +32,7 @@ Show
 # [S+ 3D+] 고유 아이템 (확정 고가)
 Show
     Rarity Unique
-    BaseType == "Chain Tiara" "Commander Sword" "Cursed Blade" "Golden Charm" "Grand Manchettes" "Grand Regalia" "Incense Relic" "Lamellar Mail" "Maji Platemail" "Ruby" "Runeforged Morning Star" "Runemastered Crucible Tower Shield" "Runemastered Grand Manchettes" "Runemastered Grand Regalia" "Runemastered Jade Tiara" "Runemastered Primal Markings" "Runemastered Runic Fork" "Runic Fork" "Sapphire" "Silver Charm" "Tethering Bands" "Unset Ring" "Winged Dagger"
+    BaseType == "Chain Tiara" "Commander Sword" "Cursed Blade" "Golden Charm" "Grand Manchettes" "Grand Regalia" "Incense Relic" "Lamellar Mail" "Maji Platemail" "Ruby" "Runeforged Morning Star" "Runemastered Crucible Tower Shield" "Runemastered Grand Manchettes" "Runemastered Grand Regalia" "Runemastered Jade Tiara" "Runemastered Primal Markings" "Runemastered Runic Fork" "Runemastered Viper Cap" "Runic Fork" "Sapphire" "Silver Charm" "Tethering Bands" "Unset Ring" "Winged Dagger"
     SetFontSize 45
     SetTextColor 255 0 0 255
     SetBorderColor 255 0 255 255
@@ -55,7 +55,7 @@ Show
 
 # [S 1D+] 화폐/거래소 품목
 Show
-    BaseType == "Ancient Collarbone" "Ancient Crisis Fragment" "Ancient Rib" "Astrid's Creativity" "Breachlord's Amalgam" "Carved Tenacity" "Citaqualotl's Thesis" "Concentrated Liquid Suffering" "Divine Orb" "Emergent Protection" "Esh's Prowess" "Faded Crisis Fragment" "Fracturing Orb" "Garukhan's Resolve" "Head of the King" "Hyrri's Draw" "Idol of Sirrius" "Jiquani's Soul Core of Quaking" "Kulemak's Invitation" "Kurgal's Gaze" "Mórrigan's Insight" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Orb of Extraction" "Origin Core" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Chaos Orb" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Potent Liquid Ferocity" "Quipolatl's Thesis" "Ritualistic Reliquary Key" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Soul Core of Azcapa" "Tzamoto's Soul Core of Ferocity" "Vaal Catalysing Infuser"
+    BaseType == "An Audience with the King" "Ancient Collarbone" "Ancient Crisis Fragment" "Ancient Rib" "Architect's Orb" "Astrid's Creativity" "Breachlord's Amalgam" "Carved Cunning" "Carved Tenacity" "Concentrated Liquid Suffering" "Divine Orb" "Emergent Protection" "Esh's Prowess" "Essence of Horror" "Faded Crisis Fragment" "Fracturing Orb" "Garukhan's Resolve" "Head of the King" "Hyrri's Draw" "Idol of Sirrius" "Jiquani's Soul Core of Quaking" "Kulemak's Invitation" "Kurgal's Gaze" "Mórrigan's Insight" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Orb of Extraction" "Origin Core" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Chaos Orb" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Iron Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Potent Liquid Ferocity" "Quipolatl's Thesis" "Ritualistic Reliquary Key" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Soul Core of Azcapa" "Tzamoto's Soul Core of Ferocity" "Vaal Catalysing Infuser"
     SetFontSize 43
     SetTextColor 255 255 255 255
     SetBorderColor 255 215 0 255
@@ -67,7 +67,7 @@ Show
 # [S 1D+] 고유 아이템 (확정 고가)
 Show
     Rarity Unique
-    BaseType == "Anemic Flask" "Emerald" "Gargantuan Mana Flask" "Heartwood Shortbow" "Ornate Gauntlets" "Runeforged Barbed Spear" "Runeforged Composite Bow" "Runeforged Forked Spear" "Runeforged Hardwood Spear" "Runeforged Pointed Maul" "Runeforged Spiked Club" "Runemastered Aberrant Sledge" "Runemastered Ancient Leggings" "Runemastered Ancient Visor" "Runemastered Assassin Garb" "Runemastered Blacksteel Tower Shield" "Runemastered Braced Sabatons" "Runemastered Cinched Boots" "Runemastered Corvus Mantle" "Runemastered Decorated Helm" "Runemastered Embroidered Gloves" "Runemastered Gilded Vestments" "Runemastered Goldcast Cuffs" "Runemastered Heavy Belt" "Runemastered Heraldric Tower Shield" "Runemastered Heroic Armour" "Runemastered Long Quarterstaff" "Runemastered Ornate Ringmail" "Runemastered Plumed Cap" "Runemastered Riveted Mitts" "Runemastered Rough Greaves" "Runemastered Secured Leggings" "Runemastered Smuggler Coat" "Runemastered Studded Boots" "Runemastered Studded Greatclub" "Runemastered Tense Crossbow" "Runemastered Vaal Cuirass" "Runemastered Vampiric Longsword" "Runemastered Viper Cap" "Time-Lost Diamond" "Vampiric Longsword" "Vase Relic"
+    BaseType == "Anemic Flask" "Emerald" "Gargantuan Mana Flask" "Heartwood Shortbow" "Ornate Gauntlets" "Runeforged Barbed Spear" "Runeforged Composite Bow" "Runeforged Forked Spear" "Runeforged Hardwood Spear" "Runeforged Pointed Maul" "Runeforged Spiked Club" "Runemastered Aberrant Sledge" "Runemastered Ancient Leggings" "Runemastered Ancient Visor" "Runemastered Assassin Garb" "Runemastered Blacksteel Tower Shield" "Runemastered Braced Sabatons" "Runemastered Cinched Boots" "Runemastered Corvus Mantle" "Runemastered Decorated Helm" "Runemastered Embroidered Gloves" "Runemastered Gilded Vestments" "Runemastered Goldcast Cuffs" "Runemastered Heavy Belt" "Runemastered Heraldric Tower Shield" "Runemastered Heroic Armour" "Runemastered Long Quarterstaff" "Runemastered Ornate Ringmail" "Runemastered Plumed Cap" "Runemastered Rough Greaves" "Runemastered Scale Mail" "Runemastered Secured Leggings" "Runemastered Smuggler Coat" "Runemastered Sombre Gloves" "Runemastered Studded Boots" "Runemastered Studded Greatclub" "Runemastered Tense Crossbow" "Runemastered Vaal Cuirass" "Runemastered Vampiric Longsword" "Runemastered Waxed Jacket" "Time-Lost Diamond" "Vampiric Longsword" "Vase Relic"
     SetFontSize 43
     SetTextColor 255 255 255 255
     SetBorderColor 255 215 0 255
@@ -138,7 +138,7 @@ Show
     Mirrored False
     Corrupted False
     Rarity Normal
-    BaseType == "Chain Tiara" "Commander Sword" "Cursed Blade" "Grand Manchettes" "Grand Regalia" "Heavy Belt" "Lamellar Mail" "Leather Vest" "Maji Platemail" "Runeforged Morning Star" "Runemastered Crucible Tower Shield" "Runemastered Grand Manchettes" "Runemastered Grand Regalia" "Runemastered Jade Tiara" "Runemastered Primal Markings" "Runemastered Runic Fork" "Runic Fork" "Sapphire Ring" "Silk Robe" "Stellar Amulet" "Tethering Bands" "Tribal Mask" "Unset Ring" "Utility Belt" "Winged Dagger"
+    BaseType == "Chain Tiara" "Commander Sword" "Cursed Blade" "Grand Manchettes" "Grand Regalia" "Heavy Belt" "Lamellar Mail" "Leather Vest" "Maji Platemail" "Runeforged Morning Star" "Runemastered Crucible Tower Shield" "Runemastered Grand Manchettes" "Runemastered Grand Regalia" "Runemastered Jade Tiara" "Runemastered Primal Markings" "Runemastered Runic Fork" "Runemastered Viper Cap" "Runic Fork" "Sapphire Ring" "Silk Robe" "Stellar Amulet" "Tethering Bands" "Tribal Mask" "Unset Ring" "Utility Belt" "Winged Dagger"
     SetFontSize 38
     SetTextColor 180 255 255 255
     SetBorderColor 0 210 210 255
