@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/3.5 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/4.2 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -17,6 +17,9 @@ CACHE_FILE = Path("price_cache.json")
 # "3-STRICT" / "4-VERY-STRICT" (엔드게임 추천) / "5-UBER-STRICT" / "6-UBER-PLUS-STRICT"
 NEVERSINK_STRICTNESS = "4-VERY-STRICT"
 NEVERSINK_REPO_RAW = "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/main"
+
+# === 펍건(Fubgun) 스타일 엔드게임 튜닝 ===
+ENABLE_FUBGUN_TUNING = True           # False로 바꾸면 네버싱크 순정 기반으로 복원
 
 # === 골드 수급 최적화 설정 ===
 GOLD_MIN_STACK = 300                  # 바닥 골드 최소 표시량 (네버싱크 기본 650 -> 300으로 완화)
@@ -31,10 +34,13 @@ DEPRECATED_BASETYPES = {
     "Crimson Copper",
 }
 
-# === 고가 고유템 베이스 오탐 방지: 상단 1D+/3D+ 고유 블록에서 제외할 베이스 ===
+# === 고가 고유템 S/S+ 소리 제외 목록 (숨기지 않고 멀티 베이스로 표시만 유지) ===
 IGNORED_UNIQUE_BASES = {
     "Amethyst Ring",
+    "Bloodstone Amulet",
+    "Prismatic Ring",
 }
+MUTE_IGNORED_UNIQUE_BASES = False     # False: 일반 고유음(3번) 사용 / True: 소리 완전 끄기
 
 # poe.ninja PoE 2 거래소(Exchange) 카테고리
 EXCHANGE_CATEGORIES = [
@@ -107,6 +113,136 @@ MANUAL_CHANCE_BASES: set[str] = {
     "Sapphire Ring",
 }
 
+# === 펍건(Fubgun) 필터 이식 데이터 ===
+FUBGUN_S_AUGMENTS = {
+    "Aldur's Legacy", "Amanamu's Gaze", "Astrid's Creativity", "Carved Cunning",
+    "Carved Majesty", "Carved Tenacity", "Charging Rune", "Emergent Possibility",
+    "Emergent Protection", "Emergent Vigour", "Fox Idol",
+    "Greater Rune of Alacrity", "Greater Rune of Leadership", "Greater Rune of Nobility",
+    "Guatelitzi's Thesis", "Idol of Eeshta", "Idol of Eramir", "Idol of Ralakesh",
+    "Idol of Sirrius", "Jiquani's Soul Core of Malediction",
+    "Jiquani's Soul Core of Quaking", "Jiquani's Soul Core of Radiance",
+    "Jiquani's Soul Core of Severing", "Jiquani's Thesis", "Katla's Gloom",
+    "Kurgal's Gaze", "Lesser Charging Rune", "Masterwork Rune",
+    "Opiloti's Soul Core of Assault", "Perfect Adept Rune", "Perfect Body Rune",
+    "Perfect Charging Rune", "Perfect Desert Rune", "Perfect Glacial Rune",
+    "Perfect Inspiration Rune", "Perfect Iron Rune", "Perfect Mind Rune",
+    "Perfect Rebirth Rune", "Perfect Resolve Rune", "Perfect Robust Rune",
+    "Perfect Stone Rune", "Perfect Storm Rune", "Perfect Ward Rune",
+    "Quipolatl's Thesis", "Rabbit Idol", "Raven-Touched Shard", "Serle's Triumph",
+    "Soul Core of Azcapa", "Soul Core of Jiquani", "Soul Core of Quipolatl",
+    "Soul Core of Vizoma", "Tecrod's Gaze", "Tzamoto's Soul Core of Ferocity",
+    "Ulaman's Gaze",
+}
+
+FUBGUN_T1_UNIQUE_BASES = {
+    "Anemic Flask", "Blacksteel Tower Shield", "Chain Tiara", "Coffer Relic",
+    "Diamond", "Effigial Tower Shield", "Embroidered Gloves", "Engraved Bracers",
+    "Enlightened Robe", "Fanatic Bow", "Gargantuan Mana Flask", "Giant Maul",
+    "Glacial Fortress", "Heartwood Shortbow", "Intricate Crest Shield",
+    "Ironclad Vestments", "Lattice Sandals", "Linen Wraps", "Loaded Belt",
+    "Mail Belt", "Morning Star", "Pelage Targe", "Perching Staff",
+    "Plated Mace", "Primordial Blade", "Pronged Spear", "Raider Plate",
+    "Scalper's Jacket", "Scarlet Pendant", "Silver Charm", "Smithing Hammer",
+    "Stoic Sceptre", "Stone Tower Shield", "Temple Tablet", "Totemic Greatclub",
+    "Twisted Wand", "Two-Stone Ring", "Ultimate Mana Flask", "Viper Cap",
+}
+
+# 아예 숨김(Hide) 처리할 저가 고유템 베이스 목록
+FUBGUN_HIDE_EARLY_UNIQUES = {
+    "Bolstered Mitts", "Emerald Ring", "Execratus Hammer",
+    "Firm Bracers", "Hunter Hood", "Ornate Buckler",
+    "Ruby Ring", "Tense Crossbow", "Topaz Ring", "Wayfarer Jacket",
+}
+
+FUBGUN_UT_RARE_HIDE = {
+    "gear4b", "gear3b", "gear4c",
+    "j5c", "j4c", "j3c", "j2c",
+    "anyremaining5gear", "anyremaining4gear",
+    "anyremaining5j", "anyremaining4j",
+}
+FUBGUN_UT_RARE_MUTE = {
+    "gear4a", "gear3a",
+    "j4a", "j3a", "j2a",
+    "j4b", "j3b", "j2b",
+}
+FUBGUN_UT_MAGIC_HIDE = {
+    "gear2a", "gear5b", "gear4b", "gear3b", "gear2b", "gear4c",
+    "j5b", "j4b", "j3b", "j2b", "j5c", "j4c", "j3c", "j2c",
+    "anyremaining5gear", "anyremaining4gear", "anyremaining4j",
+}
+FUBGUN_UT_MAGIC_MUTE = {
+    "gear4a", "gear3a", "j4a", "j3a", "anyremaining5j",
+}
+
+FUBGUN_TOP_META_BASES = '''# ======================================================================
+# [FUBGUN 메타 베이스] 상단 수동 강조 (소리 없음 / 짙은 빨강 배경)
+# ======================================================================
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Drakeskin Boots" "Daggerfoot Shoes" "Cryptic Leggings" "Blacksteel Sabatons" "Sekhema Sandals" "Sandsworn Sandals" "Quickslip Shoes" "Dragonscale Boots" "Tasalian Greaves" "Vaal Greaves"
+    Rarity Normal Rare
+    ItemLevel >= 78
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    MinimapIcon 0 Blue Circle
+    Rarity Normal Unique
+    ItemLevel >= 80
+    BaseType == "Chiming Staff" "Reaping Staff" "Dueling Wand"
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Slipstrike Vest" "Vile Robe" "Sirenscale Gloves" "Sleek Jacket" "Death Mail" "Warlord Cuirass" "Imperial Greathelm" "Falconer's Jacket"
+    Rarity Normal Unique
+    ItemLevel >= 75
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Ancestral Tiara" "Omen Sceptre" "Shrine Sceptre" "Rattling Sceptre" "Gladiatorial Helm"
+    Rarity Normal Unique
+    ItemLevel >= 78'''
+
+FUBGUN_MID_META_BASES = '''# ======================================================================
+# [FUBGUN 메타 베이스] [[0300]] 예외/초과소켓 이후 추가 강조 (소리 없음)
+# ======================================================================
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    SetTextColor 255 149 244
+    MinimapIcon 0 Blue Circle
+    BaseType == "Warmonger Bow" "Sinister Quarterstaff" "Flying Spear" "Striking Quarterstaff"
+    Rarity Normal Unique
+    ItemLevel >= 81
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Visceral Quiver" "Breach Ring" "Primed Quiver"
+    Rarity Normal Unique
+    MinimapIcon 0 Blue Circle
+    ItemLevel >= 75
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    MinimapIcon 0 Blue Circle
+    Rarity Normal Unique
+    ItemLevel >= 75
+    SetTextColor 255 149 244
+    BaseType == "Sinister Quarterstaff" "Ashen Staff" "Pyrophyte Staff" "Chiming Staff" "Sanctified Staff" "Roaring Staff" "Soaring Spear" "Dueling Wand" "Reaping Staff" "Warbow" "Masterwork Trap" "Mechanised Trap" "Hook Trap" "Voltaic Trap" "Lethal Trap" "Storm Dagger" "Midnight Dirk" "Ornate Knife" "Voltaic Staff" "Desolate Crossbow" "Warmonger Bow" "Montante" "Rending Staff" "Greatsword"'''
+
 
 def fetch_json(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -146,7 +282,7 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
     """네버싱크 [[0700]] Economy Crafting Bases 실제 본문에서 활성화된 ilvl별 고가 베이스 추출"""
     result: dict[int, set[str]] = defaultdict(set)
     match = re.search(
-        r"#={10,}\r?\n#\s*\[\[0700\]\].*?(?=#={10,}\r?\n#\s*\[\[0800\]\])",
+        r"#={10,}\n#\s*\[\[0700\]\].*?(?=#={10,}\n#\s*\[\[0800\]\])",
         base_text,
         flags=re.DOTALL,
     )
@@ -154,7 +290,7 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
         return result
 
     section = match.group(0)
-    for block in re.split(r"\r?\n\s*\r?\n", section):
+    for block in re.split(r"\n\s*\n", section):
         lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
         if not lines or not lines[0].startswith("Show"):
             continue
@@ -180,6 +316,294 @@ def remove_deprecated_basetypes(text: str) -> str:
     return text
 
 
+def comment_out_block(block: str) -> str:
+    return "\n".join(
+        f"#{ln}" if ln.strip() and not ln.lstrip().startswith("#") else ln
+        for ln in block.splitlines()
+    )
+
+
+def mute_block(block: str) -> str:
+    return "\n".join(
+        ln for ln in block.splitlines()
+        if not re.match(r"^\s*(PlayAlertSound|CustomAlertSound|CustomAlertSoundOptional)\b", ln)
+    )
+
+
+def convert_block_to_hide(block: str) -> str:
+    lines = block.splitlines()
+    if lines and lines[0].startswith("Show"):
+        lines[0] = "Hide" + lines[0][4:]
+    cleaned = [
+        ln for ln in lines
+        if not re.match(
+            r"^\s*(PlayAlertSound|CustomAlertSound|CustomAlertSoundOptional|PlayEffect|MinimapIcon)\b",
+            ln,
+        )
+    ]
+    if not any("DisableDropSound" in ln for ln in cleaned):
+        cleaned.append("\tDisableDropSound True")
+    return "\n".join(cleaned)
+
+
+def apply_jackpot_style(block: str) -> str:
+    kept = [
+        ln for ln in block.splitlines()
+        if not re.match(
+            r"^\s*(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|"
+            r"PlayAlertSound|CustomAlertSound|CustomAlertSoundOptional|PlayEffect|MinimapIcon)\b",
+            ln,
+        )
+    ]
+    kept.extend(
+        [
+            "\tSetFontSize 45",
+            "\tSetTextColor 255 0 0 255",
+            "\tSetBorderColor 255 0 0 255",
+            "\tSetBackgroundColor 255 255 255 255",
+            "\tPlayAlertSound 6 300",
+            "\tPlayEffect Red",
+            "\tMinimapIcon 0 Red Star",
+        ]
+    )
+    return "\n".join(kept)
+
+
+def edit_block_basetypes(
+    block: str,
+    add_items: set[str] | None = None,
+    remove_items: set[str] | None = None,
+) -> str:
+    lines = block.splitlines()
+    new_lines = []
+    for ln in lines:
+        m = re.match(r"^(\s*BaseType\s*==\s*)(.+)$", ln)
+        if m:
+            existing = set(re.findall(r'"([^"]+)"', m.group(2)))
+            if add_items:
+                existing.update(add_items)
+            if remove_items:
+                existing -= remove_items
+            if not existing:
+                return comment_out_block(block)
+            formatted = " ".join(f'"{name}"' for name in sorted(existing))
+            new_lines.append(m.group(1) + formatted)
+        else:
+            new_lines.append(ln)
+    return "\n".join(new_lines)
+
+
+def inject_before_section(base_text: str, section_code: str, snippet: str) -> str:
+    """목차가 아닌 네버싱크 실제 본문 섹션([[xxxx]]) 바로 위에 커스텀 규칙 삽입"""
+    if not snippet.strip():
+        return base_text
+    pattern = rf"(#={{10,}}\n#\s*\[\[{section_code}\]\])"
+    new_text, count = re.subn(
+        pattern,
+        lambda m: snippet.rstrip() + "\n\n" + m.group(1),
+        base_text,
+        count=1,
+    )
+    if count == 0:
+        print(f"[경고] 네버싱크 [[{section_code}]] 섹션을 찾지 못해 삽입을 건너뛰었습니다.")
+    return new_text
+
+
+def inject_before_subsection(base_text: str, subsection_code: str, snippet: str) -> str:
+    """네버싱크 하위 섹션([xxxx]) 바로 위에 커스텀 규칙 삽입"""
+    if not snippet.strip():
+        return base_text
+    pattern = rf"(#-{{10,}}\n#\s*\[{subsection_code}\])"
+    new_text, count = re.subn(
+        pattern,
+        lambda m: snippet.rstrip() + "\n\n" + m.group(1),
+        base_text,
+        count=1,
+    )
+    if count == 0:
+        print(f"[경고] 네버싱크 [{subsection_code}] 하위 섹션을 찾지 못해 삽입을 건너뛰었습니다.")
+    return new_text
+
+
+def apply_fubgun_tuning(base_text: str) -> str:
+    """네버싱크 원본 본문에 펍건(Fubgun) 필터의 핵심 규칙들을 자동 패치"""
+    if not ENABLE_FUBGUN_TUNING:
+        return base_text
+
+    hide_early_targets = FUBGUN_HIDE_EARLY_UNIQUES - IGNORED_UNIQUE_BASES
+
+    essence_s_block = "\n".join(
+        [
+            "# [FUBGUN S티어 승격] Essence of Hysteria",
+            "Show",
+            '\tClass == "Stackable Currency"',
+            '\tBaseType == "Essence of Hysteria"',
+            "\tSetFontSize 45",
+            "\tSetTextColor 255 0 0 255",
+            "\tSetBorderColor 255 0 0 255",
+            "\tSetBackgroundColor 255 255 255 255",
+            "\tPlayAlertSound 6 300",
+            "\tPlayEffect Red",
+            "\tMinimapIcon 0 Red Star",
+        ]
+    )
+
+    soft_unique_sound = (
+        "\tDisableDropSound True"
+        if MUTE_IGNORED_UNIQUE_BASES
+        else "\tPlayAlertSound 3 300"
+    )
+    soft_unique_show_block = (
+        "\n".join(
+            [
+                "# [고유템 S티어 소리 제외] 같은 베이스에 고가 고유템 존재 -> 표시 유지 / S티어 사운드 미사용",
+                "Show",
+                "\tRarity Unique",
+                f"\tBaseType == {format_basetypes(IGNORED_UNIQUE_BASES)}",
+                "\tSetFontSize 42",
+                "\tSetTextColor 0 0 0 255",
+                "\tSetBorderColor 0 0 0 255",
+                "\tSetBackgroundColor 188 96 37 255",
+                soft_unique_sound,
+                "\tPlayEffect Blue",
+                "\tMinimapIcon 1 Blue Star",
+            ]
+        )
+        if IGNORED_UNIQUE_BASES
+        else ""
+    )
+
+    early_unique_hide_block = (
+        "\n".join(
+            [
+                "# [FUBGUN 저가 고유템 숨김] 초반 저가 반지 및 장비 (완전 무음)",
+                "Hide",
+                "\tRarity Unique",
+                f"\tBaseType == {format_basetypes(hide_early_targets)}",
+                "\tSetFontSize 40",
+                "\tSetTextColor 188 96 37 255",
+                "\tDisableDropSound True",
+            ]
+        )
+        if hide_early_targets
+        else ""
+    )
+
+    def patch_block(block: str) -> str:
+        first_line = block.splitlines()[0].strip()
+        if not first_line.startswith(("Show", "Hide")):
+            return block
+
+        t_m = re.search(r"\$type->([\w>-]+)", first_line)
+        r_m = re.search(r"\$tier->([\w-]+)", first_line)
+        if not t_m or not r_m:
+            return block
+
+        b_type, b_tier = t_m.group(1), r_m.group(1)
+
+        # 1. [[0300]] 초과 소켓 잭팟화 (S티어 흰 배경·빨간 별·소리 6)
+        if b_type == "exotic->exceptional" and b_tier in {
+            "oversockt1s3", "oversockt1s2",
+            "chancingoversocket3", "chancingoversocket2",
+        }:
+            return apply_jackpot_style(block)
+
+        # 2. [[0800]] 미확인 고티어 장비 다수 숨김 및 중위 티어 무음화
+        if b_type == "ut->rare":
+            if b_tier in FUBGUN_UT_RARE_HIDE:
+                return comment_out_block(block)
+            if b_tier in FUBGUN_UT_RARE_MUTE:
+                return mute_block(block)
+        if b_type == "ut->magic":
+            if b_tier in FUBGUN_UT_MAGIC_HIDE:
+                return comment_out_block(block)
+            if b_tier in FUBGUN_UT_MAGIC_MUTE:
+                return mute_block(block)
+
+        # 3. [[1103]] ilvl 82+ 일반·매직 제작 숨김
+        if b_type == "endgame->normalcraft->any" and b_tier == "t1ideallevel":
+            return comment_out_block(block)
+
+        # 4. [[1108]] / [[1600]] 모든 분해템 숨김
+        if b_type in {"endgame->salvagable", "rare->salvagable"}:
+            return comment_out_block(block)
+
+        # 5. [[1500]] T1~T5 일반 희귀 방어구/무기 숨김
+        if b_type == "rr":
+            return comment_out_block(block)
+
+        # 6. [[1900]] 룬·영혼 핵·우상 S티어 승격
+        if b_type == "sockets->general" and b_tier == "s":
+            return edit_block_basetypes(block, add_items=FUBGUN_S_AUGMENTS)
+
+        # 7. [[2000]] 일반·마법·희귀 기본 주얼 무음화
+        if b_type == "jewels->generic" and b_tier in {"anyrare", "anymagic"}:
+            return mute_block(block)
+
+        # 8. [[2600]] 화폐 재편 (Fracturing Orb S승격 / 중위 무음 / Greater Jeweller·Vaal D티어 무음)
+        if b_type == "currency":
+            if b_tier == "s":
+                return edit_block_basetypes(block, add_items={"Fracturing Orb"})
+            if b_tier == "b":
+                return mute_block(edit_block_basetypes(block, remove_items={"Greater Jeweller's Orb"}))
+            if b_tier == "c":
+                return mute_block(edit_block_basetypes(block, remove_items={"Vaal Orb"}))
+            if b_tier == "d":
+                return mute_block(
+                    edit_block_basetypes(block, add_items={"Greater Jeweller's Orb", "Vaal Orb"})
+                )
+
+        # 9. [[2701]] / [[2703]] / [[2704]] 감정·에센스·징조 S티어 승격
+        if b_type == "currency->emotions" and b_tier == "s":
+            return edit_block_basetypes(
+                block,
+                add_items={
+                    "Concentrated Liquid Fear",
+                    "Concentrated Liquid Suffering",
+                    "Potent Liquid Ferocity",
+                },
+            )
+        if b_type == "currency->essence" and b_tier == "a":
+            return essence_s_block + "\n\n" + edit_block_basetypes(
+                block, remove_items={"Essence of Hysteria"}
+            )
+        if b_type == "currency->omen" and b_tier == "s":
+            return edit_block_basetypes(block, add_items={"Omen of Abyssal Echoes"})
+
+        # 10. [[2900]] 고유템 T1 승격, S티어 소리 제외 베이스 표시 유지, 저가 earlyleague·T4 숨김
+        if b_type == "uniques":
+            exclude_from_top = hide_early_targets | IGNORED_UNIQUE_BASES
+            if b_tier == "t1":
+                return edit_block_basetypes(
+                    block,
+                    add_items=FUBGUN_T1_UNIQUE_BASES - exclude_from_top,
+                    remove_items=exclude_from_top,
+                )
+            if b_tier in {"t2", "multispecialhigh"}:
+                return edit_block_basetypes(block, remove_items=exclude_from_top)
+            if b_tier == "multispecial":
+                edited = edit_block_basetypes(block, remove_items=exclude_from_top)
+                return f"{soft_unique_show_block}\n\n{edited}" if soft_unique_show_block else edited
+            if b_tier == "earlyleague":
+                return f"{early_unique_hide_block}\n\n{block}" if early_unique_hide_block else block
+            if b_tier == "hideable":
+                return convert_block_to_hide(block)
+
+        # 11. [[3100]] Djinn Barya · Inscribed Ultimatum 전량 숨김 (Vault Keys 제외)
+        if b_type == "miscmapitemsextra" and b_tier != "relickeyssafe":
+            return convert_block_to_hide(block)
+
+        return block
+
+    parts = re.split(r"(\n\s*\n)", base_text)
+    patched = "".join(patch_block(p) if p.strip() else p for p in parts)
+
+    # 12. 펍건 최상단 메타 베이스 ([[0100]] 앞) + [[0300]] 예외 이후 메타 베이스 ([0301] 앞) 삽입
+    patched = inject_before_section(patched, "0100", FUBGUN_TOP_META_BASES)
+    patched = inject_before_subsection(patched, "0301", FUBGUN_MID_META_BASES)
+    return patched
+
+
 def patch_gold_stack_threshold(base_text: str) -> str:
     """[[0100]] Gold 섹션의 Hide 직전에 GOLD_MIN_STACK 이상 표시 규칙 삽입"""
     if GOLD_MIN_STACK <= 0:
@@ -200,7 +624,7 @@ def patch_gold_stack_threshold(base_text: str) -> str:
         ]
     )
 
-    pattern = r'(Hide\s*#[^\r\n]*\$type->gold[^\r\n]*\r?\n\s*BaseType\s*==\s*"Gold")'
+    pattern = r'(Hide\s*#[^\n]*\$type->gold[^\n]*\n\s*BaseType\s*==\s*"Gold")'
     new_text, count = re.subn(
         pattern,
         lambda m: gold_show_rule + "\n" + m.group(1),
@@ -209,22 +633,6 @@ def patch_gold_stack_threshold(base_text: str) -> str:
     )
     if count == 0:
         print("[경고] [[0100]] Gold Hide 블록을 찾지 못해 바닥 골드 완화를 건너뛰었습니다.")
-    return new_text
-
-
-def inject_before_section(base_text: str, section_code: str, snippet: str) -> str:
-    """목차가 아닌 네버싱크 실제 본문 섹션([[xxxx]]) 바로 위에 커스텀 규칙 삽입"""
-    if not snippet.strip():
-        return base_text
-    pattern = rf"(#={{10,}}\r?\n#\s*\[\[{section_code}\]\])"
-    new_text, count = re.subn(
-        pattern,
-        lambda m: snippet.rstrip() + "\n\n" + m.group(1),
-        base_text,
-        count=1,
-    )
-    if count == 0:
-        print(f"[경고] 네버싱크 [[{section_code}]] 섹션을 찾지 못해 삽입을 건너뛰었습니다.")
     return new_text
 
 
@@ -376,7 +784,7 @@ def main():
     league = get_current_league()
     encoded_league = urllib.parse.quote(league)
     cache = load_cache()
-    base_text = load_latest_neversink_base()
+    base_text = load_latest_neversink_base().replace("\r\n", "\n")
 
     # 1. 화폐/거래소 품목 수집
     ex_s_plus = set(ALWAYS_TIER_S_PLUS)
@@ -553,7 +961,7 @@ def main():
 
     overlay_parts = [
         "# ======================================================================",
-        f"# [DYNAMIC ECONOMY OVERLAY] NeverSink {NEVERSINK_STRICTNESS} + Live Economy",
+        f"# [DYNAMIC ECONOMY OVERLAY] NeverSink {NEVERSINK_STRICTNESS} + Live Economy + Fubgun Tuning",
         f"# Updated: {now_kst} | League: {league}",
         f"# Thresholds: S+ >= {TIER_S_PLUS_DIV}D | S >= {TIER_S_DIV}D | 30Ex ≈ {base_30ex_div:.3f}D | Gold >= {GOLD_MIN_STACK}",
         "# ======================================================================\n",
@@ -576,19 +984,20 @@ def main():
         "# ======================================================================\n",
     ]
 
-    # 5. 네버싱크 본문에 삭제 베이스 제거 + 바닥 골드 완화 + 골드 수급용 희귀템 규칙 삽입
-    patched_base = remove_deprecated_basetypes(base_text)
+    # 5. 네버싱크 본문에 펍건 튜닝 + 바닥 골드 완화 + 골드 수급용 희귀템 규칙 삽입
+    patched_base = apply_fubgun_tuning(base_text)
     patched_base = patch_gold_stack_threshold(patched_base)
     gold_jewellery_block, gold_extra_block = build_gold_vendor_blocks()
     patched_base = inject_before_section(patched_base, "1400", gold_jewellery_block)
     patched_base = inject_before_section(patched_base, "1700", gold_extra_block)
 
     overlay_text = "\n".join(part for part in overlay_parts if part)
-    OUTPUT_FILTER_FILE.write_text(overlay_text + "\n" + patched_base, encoding="utf-8")
+    final_filter = remove_deprecated_basetypes(overlay_text + "\n" + patched_base)
+    OUTPUT_FILTER_FILE.write_text(final_filter, encoding="utf-8")
 
     total_craft = sum(len(v) for v in eco_craft_bases.values())
     print(
-        f"[{league}] 병합 완료 | "
+        f"[{league}] 병합 완료 | Fubgun={ENABLE_FUBGUN_TUNING} | "
         f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티) | "
         f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티) | "
         f"크래프팅 베이스: {total_craft} / 찬스 베이스: {len(auto_chance_bases)} | "
