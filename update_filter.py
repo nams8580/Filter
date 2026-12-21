@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/4.2 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/4.3 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -32,6 +32,11 @@ INCLUDE_GOLD_WANDS = False            # True: 숨겨지던 1x3 희귀 마법봉�
 # === 패치로 삭제·변경된 구버전 베이스 자동 제거 목록 ===
 DEPRECATED_BASETYPES = {
     "Crimson Copper",
+}
+
+# === 엔드게임([[2600]])에서 완전히 숨길 화폐 목록 ===
+HIDE_ENDGAME_CURRENCY = {
+    "Lesser Jeweller's Orb",
 }
 
 # === 고가 고유템 S/S+ 소리 제외 목록 (숨기지 않고 멀티 베이스로 표시만 유지) ===
@@ -540,17 +545,29 @@ def apply_fubgun_tuning(base_text: str) -> str:
         if b_type == "jewels->generic" and b_tier in {"anyrare", "anymagic"}:
             return mute_block(block)
 
-        # 8. [[2600]] 화폐 재편 (Fracturing Orb S승격 / 중위 무음 / Greater Jeweller·Vaal D티어 무음)
+        # 8. [[2600]] 화폐 재편 (Fracturing Orb S승격 / 중위 무음 / Greater Jeweller·Vaal D티어 무음 / 숨김 화폐 E티어 이동)
         if b_type == "currency":
             if b_tier == "s":
                 return edit_block_basetypes(block, add_items={"Fracturing Orb"})
             if b_tier == "b":
-                return mute_block(edit_block_basetypes(block, remove_items={"Greater Jeweller's Orb"}))
+                return mute_block(
+                    edit_block_basetypes(block, remove_items={"Greater Jeweller's Orb"} | HIDE_ENDGAME_CURRENCY)
+                )
             if b_tier == "c":
-                return mute_block(edit_block_basetypes(block, remove_items={"Vaal Orb"}))
+                return mute_block(
+                    edit_block_basetypes(block, remove_items={"Vaal Orb"} | HIDE_ENDGAME_CURRENCY)
+                )
             if b_tier == "d":
                 return mute_block(
-                    edit_block_basetypes(block, add_items={"Greater Jeweller's Orb", "Vaal Orb"})
+                    edit_block_basetypes(
+                        block,
+                        add_items={"Greater Jeweller's Orb", "Vaal Orb"} - HIDE_ENDGAME_CURRENCY,
+                        remove_items=HIDE_ENDGAME_CURRENCY,
+                    )
+                )
+            if b_tier == "e" and HIDE_ENDGAME_CURRENCY:
+                return convert_block_to_hide(
+                    edit_block_basetypes(block, add_items=HIDE_ENDGAME_CURRENCY)
                 )
 
         # 9. [[2701]] / [[2703]] / [[2704]] 감정·에센스·징조 S티어 승격
