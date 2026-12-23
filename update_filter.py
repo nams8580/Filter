@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/4.3 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/4.5 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -93,23 +93,36 @@ BASE_MIN_EXALTED = 30.0     # 기준 표기용 (30 엑잘티드)
 MIN_EXCHANGE_VOLUME = 2.0
 MIN_STASH_LISTINGS = 15
 
-# 시세와 무관하게 무조건 S+/S에 고정할 화폐
+# 시세와 무관하게 무조건 S+/S(1_currency_s.mp3)에 고정할 화폐
 ALWAYS_TIER_S_PLUS = {
     "Mirror of Kalandra",
     "Hinekora's Lock",
 }
 ALWAYS_TIER_S = {
     "Divine Orb",
+}
+
+# 1_currency_s.mp3 대신 기본 6번 사운드(PlayAlertSound 6 300)로 고정할 화폐
+DEFAULT_SOUND6_CURRENCY = {
     "Perfect Jeweller's Orb",
 }
 
 # S티어(1D+)로 무조건 고정할 일반(Normal) 베이스 목록
-ALWAYS_S_NORMAL_BASES: set[str] = {
-    "Tribal Mask",
+ALWAYS_S_NORMAL_BASES: set[str] = set()
+
+# S티어(1_currency_s.mp3)로 무조건 고정할 소켓 조건 베이스 목록 (최소 소켓 수: {베이스명})
+# 모든 희귀도(일반·마법·희귀·고유) 포함
+ALWAYS_S_SOCKETED_BASES: dict[int, set[str]] = {
+    2: {"Twilight Longsword"},
 }
 
-# 네버싱크 [0700] 외에 본인이 추가로 30엑잘+ 표기할 크래프팅 베이스 (ilvl: {베이스명})
-MANUAL_CRAFT_BASES: dict[int, set[str]] = {}
+# 최상위(T1) 일반 크래프팅 베이스에 추가로 고정할 목록 (ilvl: {베이스명})
+MANUAL_TOP_CRAFT_BASES: dict[int, set[str]] = {}
+
+# 일반 고가 크래프팅 베이스(T2)에 추가로 고정할 목록 (ilvl: {베이스명})
+MANUAL_CRAFT_BASES: dict[int, set[str]] = {
+    80: {"Gold Amulet"},
+}
 
 # 찬스 오브용 고가 일반(Normal) 베이스 기본 고정 목록
 MANUAL_CHANCE_BASES: set[str] = {
@@ -283,16 +296,20 @@ def load_latest_neversink_base() -> str:
     raise RuntimeError("네버싱크 원본을 다운로드하지 못했고 백업 파일도 없습니다.")
 
 
-def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
-    """네버싱크 [[0700]] Economy Crafting Bases 실제 본문에서 활성화된 ilvl별 고가 베이스 추출"""
-    result: dict[int, set[str]] = defaultdict(set)
+def extract_neversink_eco_bases(
+    base_text: str,
+) -> tuple[dict[int, set[str]], dict[int, set[str]]]:
+    """네버싱크 [[0700]] Economy Crafting Bases에서 ilvl별 최상위(T1)와 일반 고가(T2) 베이스를 분리 추출"""
+    t1_bases: dict[int, set[str]] = defaultdict(set)
+    t2_bases: dict[int, set[str]] = defaultdict(set)
+
     match = re.search(
         r"#={10,}\n#\s*\[\[0700\]\].*?(?=#={10,}\n#\s*\[\[0800\]\])",
         base_text,
         flags=re.DOTALL,
     )
     if not match:
-        return result
+        return t1_bases, t2_bases
 
     section = match.group(0)
     for block in re.split(r"\n\s*\n", section):
@@ -305,9 +322,15 @@ def extract_neversink_eco_bases(base_text: str) -> dict[int, set[str]]:
             continue
         ilvl = int(ilvl_m.group(1))
         names = re.findall(r'"([^"]+)"', bt_m.group(1))
-        result[ilvl].update(names)
+        is_t1 = bool(re.search(r"\$tier->group\d+t1\b", lines[0])) or (
+            "!itemproperty_aecocraft" in lines[0]
+        )
+        if is_t1:
+            t1_bases[ilvl].update(names)
+        else:
+            t2_bases[ilvl].update(names)
 
-    return result
+    return t1_bases, t2_bases
 
 
 def remove_deprecated_basetypes(text: str) -> str:
@@ -797,6 +820,25 @@ def make_ilvl_base_blocks(tier_label: str, by_ilvl: dict[int, set[str]], styles:
     return blocks
 
 
+def make_socketed_base_blocks(
+    tier_label: str, by_sockets: dict[int, set[str]], styles: list[str]
+) -> list[str]:
+    blocks = []
+    for min_sockets in sorted(by_sockets.keys(), reverse=True):
+        items = by_sockets[min_sockets]
+        if not items:
+            continue
+        blocks.append(
+            make_block(
+                f"{tier_label} ({min_sockets}소켓 이상)",
+                [f"Sockets >= {min_sockets}"],
+                styles,
+                items,
+            )
+        )
+    return blocks
+
+
 def main():
     league = get_current_league()
     encoded_league = urllib.parse.quote(league)
@@ -804,8 +846,8 @@ def main():
     base_text = load_latest_neversink_base().replace("\r\n", "\n")
 
     # 1. 화폐/거래소 품목 수집
-    ex_s_plus = set(ALWAYS_TIER_S_PLUS)
-    ex_s = set(ALWAYS_TIER_S) - ex_s_plus
+    ex_s_plus = set(ALWAYS_TIER_S_PLUS) - DEFAULT_SOUND6_CURRENCY
+    ex_s = set(ALWAYS_TIER_S) - ex_s_plus - DEFAULT_SOUND6_CURRENCY
     divine_per_exalted = cache.get("__rate_divine_per_exalted__", 0.01)
 
     for cat in EXCHANGE_CATEGORIES:
@@ -841,7 +883,12 @@ def main():
                 cache["__rate_divine_per_exalted__"] = round(div_val, 6)
 
             price = safe_price(f"ex:{name}", div_val, vol >= MIN_EXCHANGE_VOLUME, cache)
-            if price is None or name in ex_s_plus or name in ex_s:
+            if (
+                price is None
+                or name in ex_s_plus
+                or name in ex_s
+                or name in DEFAULT_SOUND6_CURRENCY
+            ):
                 continue
 
             if price >= TIER_S_PLUS_DIV:
@@ -910,10 +957,15 @@ def main():
             else:
                 uq_s_pure.add(base)
 
-    # 3. 네버싱크 [0700] 고가 크래프팅 베이스 추출 + 수동 30Ex+ 병합
-    eco_craft_bases = extract_neversink_eco_bases(base_text)
+    # 3. 네버싱크 [0700] 최상위(T1) / 일반 고가(T2) 크래프팅 베이스 분리 추출 + 수동 병합
+    eco_t1_bases, eco_t2_bases = extract_neversink_eco_bases(base_text)
+    for ilvl, names in MANUAL_TOP_CRAFT_BASES.items():
+        eco_t1_bases[ilvl].update(names)
     for ilvl, names in MANUAL_CRAFT_BASES.items():
-        eco_craft_bases[ilvl].update(names)
+        eco_t2_bases[ilvl].update(names)
+    for ilvl, names in eco_t1_bases.items():
+        if ilvl in eco_t2_bases:
+            eco_t2_bases[ilvl] -= names
 
     save_cache(cache)
 
@@ -954,6 +1006,24 @@ def main():
         "PlayEffect Orange",
         f'CustomAlertSoundOptional "{SOUND_FILE}" 300',
     ]
+    STYLE_SOUND6_CURRENCY = [
+        "SetFontSize 45",
+        "SetTextColor 255 0 0 255",
+        "SetBorderColor 255 0 0 255",
+        "SetBackgroundColor 255 255 255 255",
+        "MinimapIcon 0 Red Star",
+        "PlayEffect Red",
+        "PlayAlertSound 6 300",
+    ]
+    STYLE_TOP_CRAFT_BASE = [
+        "SetFontSize 43",
+        "SetTextColor 255 245 160 255",
+        "SetBorderColor 255 215 0 255",
+        "SetBackgroundColor 0 105 115 255",
+        "MinimapIcon 0 Cyan Diamond",
+        "PlayEffect Cyan",
+        "PlayAlertSound 6 300",
+    ]
     STYLE_BASE_30EX = [
         "SetFontSize 40",
         "SetTextColor 0 255 230 255",
@@ -982,11 +1052,18 @@ def main():
         f"# Updated: {now_kst} | League: {league}",
         f"# Thresholds: S+ >= {TIER_S_PLUS_DIV}D | S >= {TIER_S_DIV}D | 30Ex ≈ {base_30ex_div:.3f}D | Gold >= {GOLD_MIN_STACK}",
         "# ======================================================================\n",
+        *make_socketed_base_blocks("[S티어 고정] 특수 소켓 베이스", ALWAYS_S_SOCKETED_BASES, STYLE_S),
         make_block(
             "[S티어 고정] 일반(Normal) 고가 베이스",
             ["Mirrored False", "Corrupted False", "Rarity Normal"],
             STYLE_S,
             ALWAYS_S_NORMAL_BASES,
+        ),
+        make_block(
+            "[기본 6번 사운드 고정] 화폐",
+            [],
+            STYLE_SOUND6_CURRENCY,
+            DEFAULT_SOUND6_CURRENCY,
         ),
         make_block("[S+ 3D+] 화폐/거래소 품목", [], STYLE_S_PLUS, ex_s_plus),
         make_block("[S+ 3D+] 고유 아이템 (확정 고가)", ["Rarity Unique"], STYLE_S_PLUS, uq_s_plus_pure),
@@ -994,7 +1071,8 @@ def main():
         make_block("[S 1D+] 화폐/거래소 품목", [], STYLE_S, ex_s),
         make_block("[S 1D+] 고유 아이템 (확정 고가)", ["Rarity Unique"], STYLE_S, uq_s_pure),
         make_block("[S 1D+] 고유 아이템 (멀티 베이스 - 고가 가능성)", ["Rarity Unique"], STYLE_S_MULTI, uq_s_multi),
-        *make_ilvl_base_blocks("[고가 크래프팅 베이스] 네버싱크 시세 + 수동 30Ex+", eco_craft_bases, STYLE_BASE_30EX),
+        *make_ilvl_base_blocks("[최상위 일반 크래프팅 베이스 T1] 시세 상위권", eco_t1_bases, STYLE_TOP_CRAFT_BASE),
+        *make_ilvl_base_blocks("[고가 크래프팅 베이스 T2] 네버싱크 시세 + 수동 추가", eco_t2_bases, STYLE_BASE_30EX),
         make_block("[찬스 베이스] 3디바인+ 고유템 공유 일반(Normal) 베이스", ["Mirrored False", "Corrupted False", "Rarity Normal"], STYLE_CHANCE_BASE, auto_chance_bases),
         "# ======================================================================",
         "# [END OF DYNAMIC OVERLAY] 아래부터 NeverSink 원본 엔드게임 필터 시작",
@@ -1012,12 +1090,13 @@ def main():
     final_filter = remove_deprecated_basetypes(overlay_text + "\n" + patched_base)
     OUTPUT_FILTER_FILE.write_text(final_filter, encoding="utf-8")
 
-    total_craft = sum(len(v) for v in eco_craft_bases.values())
+    total_top_craft = sum(len(v) for v in eco_t1_bases.values())
+    total_craft = sum(len(v) for v in eco_t2_bases.values())
     print(
         f"[{league}] 병합 완료 | Fubgun={ENABLE_FUBGUN_TUNING} | "
         f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티) | "
         f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티) | "
-        f"크래프팅 베이스: {total_craft} / 찬스 베이스: {len(auto_chance_bases)} | "
+        f"최상위 크래프팅(T1): {total_top_craft} / 일반 크래프팅(T2): {total_craft} / 찬스 베이스: {len(auto_chance_bases)} | "
         f"골드({GOLD_MIN_STACK}+), 소형소켓={INCLUDE_GOLD_SOCKETED_SMALL}, 마법봉={INCLUDE_GOLD_WANDS}"
     )
 
