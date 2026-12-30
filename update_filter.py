@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 
 # === 기본 설정 ===
-USER_AGENT = "PoE2FriendFilter/4.5 (github.com/nams8580/Filter)"
+USER_AGENT = "PoE2FriendFilter/4.7 (github.com/nams8580/Filter)"
 SOUND_FILE = "1_currency_s.mp3"
 BASE_FILTER_FILE = Path("base_neversink.filter")
 OUTPUT_FILTER_FILE = Path("MyFilter.filter")
@@ -21,10 +21,21 @@ NEVERSINK_REPO_RAW = "https://raw.githubusercontent.com/NeverSinkDev/NeverSink-F
 # === 펍건(Fubgun) 스타일 엔드게임 튜닝 ===
 ENABLE_FUBGUN_TUNING = True           # False로 바꾸면 네버싱크 순정 기반으로 복원
 
+# === 저레벨 마법·희귀 장비 숨김 설정 (엔드게임 맵 AreaLevel >= 65 전용) ===
+ENABLE_HIDE_LOW_ILVL_MAGIC_RARE = True
+HIDE_MAGIC_RARE_MAX_ILVL = 81         # 일반 장비: 81레벨 이하 숨김 -> 82레벨부터 표시
+HIDE_RING_AMULET_MR_MAX_ILVL = 80     # 반지·목걸이: 80레벨 이하 숨김 -> 81레벨부터 표시
+KEEP_LOW_ILVL_UNID_T5 = True          # True: 컷라인 이하라도 최상위 베이스 미확인 5티어(T5)는 유지
+# 컷라인 이하 마법·희귀여도 무조건 표시할 특별히 비싼 베이스 (엑조틱/초과소켓/초과퀄리티/2중타락은 자동 유지)
+KEEP_LOW_ILVL_MAGIC_RARE_BASES = {
+    "Breach Ring",
+    "Solar Amulet",
+}
+
 # === 골드 수급 최적화 설정 ===
 GOLD_MIN_STACK = 300                  # 바닥 골드 최소 표시량 (네버싱크 기본 650 -> 300으로 완화)
 ENABLE_GOLD_VENDOR_RARES = True       # False로 바꾸면 골드용 희귀템 표시 전체 끄기
-GOLD_VENDOR_MIN_ILVL = 75             # 골드용 희귀템 최소 아이템 레벨
+GOLD_VENDOR_MIN_ILVL = 75             # 골드용 희귀템 최소 아이템 레벨 (위 숨김 활성화 시 반지·목걸이 81+, 기타 82+ 표시)
 GOLD_VENDOR_MAX_WIDTH = 2             # 1: 1칸(반지·목걸이)만 / 2: 2칸(허리띠)까지 포함
 INCLUDE_GOLD_SOCKETED_SMALL = True    # True: 소켓 달린 2x2 이하 희귀템도 연두색 무음 표시
 INCLUDE_GOLD_WANDS = False            # True: 숨겨지던 1x3 희귀 마법봉도 연두색 무음 표시
@@ -46,6 +57,16 @@ IGNORED_UNIQUE_BASES = {
     "Prismatic Ring",
 }
 MUTE_IGNORED_UNIQUE_BASES = False     # False: 일반 고유음(3번) 사용 / True: 소리 완전 끄기
+
+# 장비 클래스 목록 (주얼·경로석·플라스크·호신부·유물·서판 제외)
+RING_AMULET_CLASS_LINE = 'Class == "Amulets" "Rings"'
+OTHER_EQUIPMENT_CLASS_LINE = (
+    'Class == "Belts" "Body Armours" "Boots" "Bows" "Bucklers" '
+    '"Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" '
+    '"One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" '
+    '"Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" '
+    '"Traps" "Two Hand Maces" "Two Hand Swords" "Wands"'
+)
 
 # poe.ninja PoE 2 거래소(Exchange) 카테고리
 EXCHANGE_CATEGORIES = [
@@ -193,41 +214,11 @@ FUBGUN_UT_MAGIC_MUTE = {
     "gear4a", "gear3a", "j4a", "j3a", "anyremaining5j",
 }
 
-FUBGUN_TOP_META_BASES = '''# ======================================================================
-# [FUBGUN 메타 베이스] 상단 수동 강조 (소리 없음 / 짙은 빨강 배경)
-# ======================================================================
-Show
-    SetBackgroundColor 60 0 0
-    SetBorderColor 200 0 0
-    SetFontSize 45
-    BaseType == "Drakeskin Boots" "Daggerfoot Shoes" "Cryptic Leggings" "Blacksteel Sabatons" "Sekhema Sandals" "Sandsworn Sandals" "Quickslip Shoes" "Dragonscale Boots" "Tasalian Greaves" "Vaal Greaves"
-    Rarity Normal Rare
-    ItemLevel >= 78
-
-Show
-    SetBackgroundColor 60 0 0
-    SetBorderColor 200 0 0
-    SetFontSize 45
-    MinimapIcon 0 Blue Circle
-    Rarity Normal Unique
-    ItemLevel >= 80
-    BaseType == "Chiming Staff" "Reaping Staff" "Dueling Wand"
-
-Show
-    SetBackgroundColor 60 0 0
-    SetBorderColor 200 0 0
-    SetFontSize 45
-    BaseType == "Slipstrike Vest" "Vile Robe" "Sirenscale Gloves" "Sleek Jacket" "Death Mail" "Warlord Cuirass" "Imperial Greathelm" "Falconer's Jacket"
-    Rarity Normal Unique
-    ItemLevel >= 75
-
-Show
-    SetBackgroundColor 60 0 0
-    SetBorderColor 200 0 0
-    SetFontSize 45
-    BaseType == "Ancestral Tiara" "Omen Sceptre" "Shrine Sceptre" "Rattling Sceptre" "Gladiatorial Helm"
-    Rarity Normal Unique
-    ItemLevel >= 78'''
+FUBGUN_META_BOOTS_LINE = (
+    'BaseType == "Drakeskin Boots" "Daggerfoot Shoes" "Cryptic Leggings" '
+    '"Blacksteel Sabatons" "Sekhema Sandals" "Sandsworn Sandals" '
+    '"Quickslip Shoes" "Dragonscale Boots" "Tasalian Greaves" "Vaal Greaves"'
+)
 
 FUBGUN_MID_META_BASES = '''# ======================================================================
 # [FUBGUN 메타 베이스] [[0300]] 예외/초과소켓 이후 추가 강조 (소리 없음)
@@ -260,6 +251,211 @@ Show
     ItemLevel >= 75
     SetTextColor 255 149 244
     BaseType == "Sinister Quarterstaff" "Ashen Staff" "Pyrophyte Staff" "Chiming Staff" "Sanctified Staff" "Roaring Staff" "Soaring Spear" "Dueling Wand" "Reaping Staff" "Warbow" "Masterwork Trap" "Mechanised Trap" "Hook Trap" "Voltaic Trap" "Lethal Trap" "Storm Dagger" "Midnight Dirk" "Ornate Knife" "Voltaic Staff" "Desolate Crossbow" "Warmonger Bow" "Montante" "Rending Staff" "Greatsword"'''
+
+
+def build_fubgun_top_meta_bases() -> str:
+    """펍건 상단 메타 베이스 생성 (저레벨 희귀 숨김 활성화 시 부츠 희귀는 82+만 강조)"""
+    if ENABLE_HIDE_LOW_ILVL_MAGIC_RARE:
+        rare_boots_min_ilvl = HIDE_MAGIC_RARE_MAX_ILVL + 1
+        boots_section = f'''Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    {FUBGUN_META_BOOTS_LINE}
+    Rarity Normal
+    ItemLevel >= 78
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    {FUBGUN_META_BOOTS_LINE}
+    Rarity Rare
+    ItemLevel >= {rare_boots_min_ilvl}'''
+    else:
+        boots_section = f'''Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    {FUBGUN_META_BOOTS_LINE}
+    Rarity Normal Rare
+    ItemLevel >= 78'''
+
+    return f'''# ======================================================================
+# [FUBGUN 메타 베이스] 상단 수동 강조 (소리 없음 / 짙은 빨강 배경)
+# ======================================================================
+{boots_section}
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    MinimapIcon 0 Blue Circle
+    Rarity Normal Unique
+    ItemLevel >= 80
+    BaseType == "Chiming Staff" "Reaping Staff" "Dueling Wand"
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Slipstrike Vest" "Vile Robe" "Sirenscale Gloves" "Sleek Jacket" "Death Mail" "Warlord Cuirass" "Imperial Greathelm" "Falconer's Jacket"
+    Rarity Normal Unique
+    ItemLevel >= 75
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Ancestral Tiara" "Omen Sceptre" "Shrine Sceptre" "Rattling Sceptre" "Gladiatorial Helm"
+    Rarity Normal Unique
+    ItemLevel >= 78'''
+
+
+def build_low_ilvl_magic_rare_hide_block(eco_t1_bases: dict[int, set[str]]) -> str:
+    """[[0600]] 구간에 일반 장비 ilvl 81 이하 / 반지·목걸이 ilvl 80 이하 마법·희귀 숨김 규칙 생성"""
+    if not ENABLE_HIDE_LOW_ILVL_MAGIC_RARE:
+        return ""
+
+    parts = [
+        "# ======================================================================",
+        f"# [저레벨 마법·희귀 정리] 일반 장비 ilvl {HIDE_MAGIC_RARE_MAX_ILVL} 이하 / 반지·목걸이 ilvl {HIDE_RING_AMULET_MR_MAX_ILVL} 이하 숨김",
+        "# 상단 [[0200]] 엑조틱, [[0300]] 초과소켓/초과퀄리티/2중타락, [[0400]] 감정 고티어는 이미 유지됨",
+        "# ======================================================================",
+    ]
+
+    if KEEP_LOW_ILVL_UNID_T5:
+        t5_keep_bases = set(KEEP_LOW_ILVL_MAGIC_RARE_BASES) | {
+            "Amethyst Ring",
+            "Breach Ring",
+            "Gold Amulet",
+            "Prismatic Ring",
+            "Solar Amulet",
+            "Stellar Amulet",
+        }
+        for names in eco_t1_bases.values():
+            t5_keep_bases.update(names)
+
+        if t5_keep_bases:
+            t5_formatted = format_basetypes(t5_keep_bases)
+            parts.append(
+                "\n".join(
+                    [
+                        f"# [일반 장비 ilvl {HIDE_MAGIC_RARE_MAX_ILVL} 이하 예외] 최상위 베이스 미확인 5티어(T5) 마법·희귀 유지",
+                        "Show",
+                        f"    ItemLevel <= {HIDE_MAGIC_RARE_MAX_ILVL}",
+                        "    AreaLevel >= 65",
+                        "    UnidentifiedItemTier >= 5",
+                        "    Rarity Magic Rare",
+                        f"    {OTHER_EQUIPMENT_CLASS_LINE}",
+                        f"    BaseType == {t5_formatted}",
+                        "    SetFontSize 42",
+                        "    SetTextColor 0 240 190 255",
+                        "    SetBorderColor 0 240 190 255",
+                        "    SetBackgroundColor 0 75 30 255",
+                        "    PlayAlertSound 3 300",
+                        "    PlayEffect Blue",
+                        "    MinimapIcon 0 Blue Diamond",
+                    ]
+                )
+            )
+            parts.append(
+                "\n".join(
+                    [
+                        f"# [반지·목걸이 ilvl {HIDE_RING_AMULET_MR_MAX_ILVL} 이하 예외] 최상위 베이스 미확인 5티어(T5) 마법·희귀 유지",
+                        "Show",
+                        f"    ItemLevel <= {HIDE_RING_AMULET_MR_MAX_ILVL}",
+                        "    AreaLevel >= 65",
+                        "    UnidentifiedItemTier >= 5",
+                        "    Rarity Magic Rare",
+                        f"    {RING_AMULET_CLASS_LINE}",
+                        f"    BaseType == {t5_formatted}",
+                        "    SetFontSize 42",
+                        "    SetTextColor 0 240 190 255",
+                        "    SetBorderColor 0 240 190 255",
+                        "    SetBackgroundColor 0 75 30 255",
+                        "    PlayAlertSound 3 300",
+                        "    PlayEffect Blue",
+                        "    MinimapIcon 0 Blue Diamond",
+                    ]
+                )
+            )
+
+    if KEEP_LOW_ILVL_MAGIC_RARE_BASES:
+        keep_formatted = format_basetypes(KEEP_LOW_ILVL_MAGIC_RARE_BASES)
+        parts.append(
+            "\n".join(
+                [
+                    f"# [일반 장비 ilvl {HIDE_MAGIC_RARE_MAX_ILVL} 이하 예외] 특별히 비싼 베이스 마법·희귀 유지",
+                    "Show",
+                    f"    ItemLevel <= {HIDE_MAGIC_RARE_MAX_ILVL}",
+                    "    AreaLevel >= 65",
+                    "    Rarity Magic Rare",
+                    f"    {OTHER_EQUIPMENT_CLASS_LINE}",
+                    f"    BaseType == {keep_formatted}",
+                    "    SetFontSize 40",
+                    "    SetTextColor 0 240 190 255",
+                    "    SetBorderColor 0 240 190 255",
+                    "    SetBackgroundColor 0 75 30 255",
+                    "    PlayEffect Blue",
+                    "    MinimapIcon 1 Blue Diamond",
+                ]
+            )
+        )
+        parts.append(
+            "\n".join(
+                [
+                    f"# [반지·목걸이 ilvl {HIDE_RING_AMULET_MR_MAX_ILVL} 이하 예외] 특별히 비싼 베이스 마법·희귀 유지",
+                    "Show",
+                    f"    ItemLevel <= {HIDE_RING_AMULET_MR_MAX_ILVL}",
+                    "    AreaLevel >= 65",
+                    "    Rarity Magic Rare",
+                    f"    {RING_AMULET_CLASS_LINE}",
+                    f"    BaseType == {keep_formatted}",
+                    "    SetFontSize 40",
+                    "    SetTextColor 0 240 190 255",
+                    "    SetBorderColor 0 240 190 255",
+                    "    SetBackgroundColor 0 75 30 255",
+                    "    PlayEffect Blue",
+                    "    MinimapIcon 1 Blue Diamond",
+                ]
+            )
+        )
+
+    parts.append(
+        "\n".join(
+            [
+                f"# [일반 장비 ilvl {HIDE_MAGIC_RARE_MAX_ILVL} 이하 숨김] 82레벨부터 표시 (주얼·경로석·플라스크·호신부 제외)",
+                "Hide",
+                f"    ItemLevel <= {HIDE_MAGIC_RARE_MAX_ILVL}",
+                "    AreaLevel >= 65",
+                "    Rarity Magic Rare",
+                f"    {OTHER_EQUIPMENT_CLASS_LINE}",
+                "    SetFontSize 18",
+                "    SetBorderColor 0 0 0 0",
+                "    SetBackgroundColor 20 20 0 0",
+                "    DisableDropSound True",
+            ]
+        )
+    )
+    parts.append(
+        "\n".join(
+            [
+                f"# [반지·목걸이 ilvl {HIDE_RING_AMULET_MR_MAX_ILVL} 이하 숨김] 81레벨부터 표시",
+                "Hide",
+                f"    ItemLevel <= {HIDE_RING_AMULET_MR_MAX_ILVL}",
+                "    AreaLevel >= 65",
+                "    Rarity Magic Rare",
+                f"    {RING_AMULET_CLASS_LINE}",
+                "    SetFontSize 18",
+                "    SetBorderColor 0 0 0 0",
+                "    SetBackgroundColor 20 20 0 0",
+                "    DisableDropSound True",
+            ]
+        )
+    )
+
+    return "\n\n".join(parts)
 
 
 def fetch_json(url: str):
@@ -639,7 +835,7 @@ def apply_fubgun_tuning(base_text: str) -> str:
     patched = "".join(patch_block(p) if p.strip() else p for p in parts)
 
     # 12. 펍건 최상단 메타 베이스 ([[0100]] 앞) + [[0300]] 예외 이후 메타 베이스 ([0301] 앞) 삽입
-    patched = inject_before_section(patched, "0100", FUBGUN_TOP_META_BASES)
+    patched = inject_before_section(patched, "0100", build_fubgun_top_meta_bases())
     patched = inject_before_subsection(patched, "0301", FUBGUN_MID_META_BASES)
     return patched
 
@@ -1079,9 +1275,11 @@ def main():
         "# ======================================================================\n",
     ]
 
-    # 5. 네버싱크 본문에 펍건 튜닝 + 바닥 골드 완화 + 골드 수급용 희귀템 규칙 삽입
+    # 5. 네버싱크 본문에 펍건 튜닝 + 바닥 골드 완화 + 저레벨 마법·희귀 숨김 + 골드 수급용 희귀템 규칙 삽입
     patched_base = apply_fubgun_tuning(base_text)
     patched_base = patch_gold_stack_threshold(patched_base)
+    low_ilvl_hide_block = build_low_ilvl_magic_rare_hide_block(eco_t1_bases)
+    patched_base = inject_before_section(patched_base, "0700", low_ilvl_hide_block)
     gold_jewellery_block, gold_extra_block = build_gold_vendor_blocks()
     patched_base = inject_before_section(patched_base, "1400", gold_jewellery_block)
     patched_base = inject_before_section(patched_base, "1700", gold_extra_block)
@@ -1092,8 +1290,14 @@ def main():
 
     total_top_craft = sum(len(v) for v in eco_t1_bases.values())
     total_craft = sum(len(v) for v in eco_t2_bases.values())
+    hide_status = (
+        f"Equip<={HIDE_MAGIC_RARE_MAX_ILVL},RingAmu<={HIDE_RING_AMULET_MR_MAX_ILVL}"
+        if ENABLE_HIDE_LOW_ILVL_MAGIC_RARE
+        else "OFF"
+    )
     print(
         f"[{league}] 병합 완료 | Fubgun={ENABLE_FUBGUN_TUNING} | "
+        f"HideMR({hide_status}) | "
         f"S+(3D+): 화폐 {len(ex_s_plus)}, 고유 {len(uq_s_plus_pure)}+{len(uq_s_plus_multi)}(멀티) | "
         f"S(1D+): 화폐 {len(ex_s)}, 고유 {len(uq_s_pure)}+{len(uq_s_multi)}(멀티) | "
         f"최상위 크래프팅(T1): {total_top_craft} / 일반 크래프팅(T2): {total_craft} / 찬스 베이스: {len(auto_chance_bases)} | "
