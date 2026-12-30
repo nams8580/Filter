@@ -1,7 +1,7 @@
 # ======================================================================
 # [DYNAMIC ECONOMY OVERLAY] NeverSink 4-VERY-STRICT + Live Economy + Fubgun Tuning
-# Updated: 2026-12-30 09:29 KST | League: Conquerors of Wraeclast
-# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.079D | Gold >= 300
+# Updated: 2026-12-30 15:04 KST | League: Conquerors of Wraeclast
+# Thresholds: S+ >= 3.0D | S >= 1.0D | 30Ex ≈ 0.080D | Gold >= 300
 # ======================================================================
 
 # [S티어 고정] 특수 소켓 베이스 (2소켓 이상)
@@ -29,7 +29,7 @@ Show
 
 # [S+ 3D+] 화폐/거래소 품목
 Show
-    BaseType == "Aldur's Legacy" "Amanamu's Gaze" "Ancient Crisis Fragment" "Ancient Jawbone" "Atalui's Bloodletting" "Atziri's Communion" "Azmeri Reliquary Key" "Bat Idol" "Breachlord Sac" "Carved Majesty" "Concentrated Liquid Isolation" "Dialla's Desire" "Emergent Possibility" "Emergent Protection" "Emergent Vigour" "Esh's Radiance" "Faded Crisis Fragment" "Fracturing Orb" "Greater Rune of Alacrity" "Guatelitzi's Thesis" "Head of the King" "Her Declaration" "Hinekora's Lock" "Hyrri's Draw" "Idol of Greust" "Idol of Ralakesh" "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Severing" "Jiquani's Thesis" "Khatal's Rejuvenation" "Kulemak's Invitation" "Lundara's Gale" "Medved's Felling" "Mirror of Kalandra" "Omen of Chance" "Omen of Chaotic Effectiveness" "Omen of Chaotic Monsters" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Light" "Omen of Secret Compartments" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Omen of the Hunt" "Opiloti's Soul Core of Assault" "Origin Core" "Perfect Chaos Orb" "Perfect Charging Rune" "Perfect Flux" "Potent Liquid Ferocity" "Quipolatl's Thesis" "Rakiata's Flow" "Raven's Reflection" "Raven-Touched Shard" "Rigwald's Ferocity" "Seraph's Heart" "Sevira's Second Signet" "Sevira's Third Signet" "Silas' Hunger" "Simulacrum" "Tangmazu's Reliquary Key" "Tecrod's Gaze" "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Tul's Stillness" "Tzamoto's Soul Core of Ferocity" "Uhtred's Augury" "Uhtred's Exodus" "Uhtred's Omen" "Ulaman's Gaze" "Uul-Netol's Embrace" "Vorana's Siege" "Weathered Crisis Fragment" "Xesht's Reliquary Key" "Xoph's Pyre" "Zarokh's Reliquary Key: Against the Darkness" "Zerphi's Infamy"
+    BaseType == "Aldur's Legacy" "Amanamu's Gaze" "Ancient Crisis Fragment" "Ancient Jawbone" "Atalui's Bloodletting" "Atziri's Communion" "Azmeri Reliquary Key" "Bat Idol" "Breachlord Sac" "Carved Majesty" "Concentrated Liquid Isolation" "Dialla's Desire" "Emergent Possibility" "Emergent Protection" "Emergent Vigour" "Esh's Radiance" "Faded Crisis Fragment" "Fracturing Orb" "Greater Rune of Alacrity" "Guatelitzi's Thesis" "Head of the King" "Her Declaration" "Hinekora's Lock" "Hyrri's Draw" "Idol of Greust" "Idol of Ralakesh" "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Severing" "Jiquani's Thesis" "Khatal's Rejuvenation" "Kulemak's Invitation" "Lundara's Gale" "Medved's Felling" "Mirror of Kalandra" "Mórrigan's Insight" "Olroth's Reliquary Key" "Omen of Chance" "Omen of Chaotic Effectiveness" "Omen of Chaotic Monsters" "Omen of Chaotic Quantity" "Omen of Chaotic Rarity" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Light" "Omen of Secret Compartments" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling" "Omen of the Hunt" "Opiloti's Soul Core of Assault" "Origin Core" "Perfect Chaos Orb" "Perfect Flux" "Potent Liquid Ferocity" "Quipolatl's Thesis" "Rakiata's Flow" "Raven's Reflection" "Raven-Touched Shard" "Rigwald's Ferocity" "Seraph's Heart" "Sevira's Second Signet" "Sevira's Third Signet" "Silas' Hunger" "Simulacrum" "Tangmazu's Reliquary Key" "Tecrod's Gaze" "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Tul's Stillness" "Tzamoto's Soul Core of Ferocity" "Uhtred's Augury" "Uhtred's Exodus" "Uhtred's Omen" "Ulaman's Gaze" "Uul-Netol's Embrace" "Vorana's Siege" "Weathered Crisis Fragment" "Xesht's Reliquary Key" "Xoph's Pyre" "Zarokh's Reliquary Key: Against the Darkness" "Zerphi's Infamy"
     SetFontSize 45
     SetTextColor 255 0 0 255
     SetBorderColor 255 0 255 255
@@ -64,7 +64,7 @@ Show
 
 # [S 1D+] 화폐/거래소 품목
 Show
-    BaseType == "Altered Collarbone" "Amanamu's Tithe" "Ancient Collarbone" "Ancient Potent Liquid Contempt" "Ancient Rib" "Architect's Orb" "Astrid's Creativity" "Atziri's Soul Core of Vitality" "Bloodbound Essence" "Breachlord's Rift" "Carved Cunning" "Carved Tenacity" "Concentrated Liquid Suffering" "Divine Orb" "Essence of Horror" "Essence of the Sanguar" "Greater Rune of Leadership" "Idol of Sirrius" "Jiquani's Soul Core of Malediction" "Mórrigan's Insight" "Olroth's Reliquary Key" "Omen of Abyssal Echoes" "Orb of Extraction" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Desert Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Primate Idol" "Quipolatl's Soul Core of Flow" "Refined Necrotic Catalyst" "Ritualistic Reliquary Key" "Sevira's Devotion" "Sevira's First Signet" "Soul Core of Azcapa" "Soul Core of Jiquani" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb"
+    BaseType == "Altered Collarbone" "Amanamu's Tithe" "Ancient Collarbone" "Ancient Potent Liquid Contempt" "Ancient Rib" "Arbiter's Ignition" "Architect's Orb" "Astrid's Creativity" "Atziri's Soul Core of Vitality" "Bloodbound Essence" "Breachlord's Rift" "Carved Cunning" "Carved Tenacity" "Concentrated Liquid Suffering" "Divine Orb" "Essence of Horror" "Essence of the Sanguar" "Idol of Sirrius" "Jiquani's Soul Core of Malediction" "Omen of Abyssal Echoes" "Orb of Extraction" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Exalted Orb" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Primate Idol" "Quipolatl's Soul Core of Flow" "Refined Necrotic Catalyst" "Ritualistic Reliquary Key" "Sevira's Devotion" "Sevira's First Signet" "Soul Core of Azcapa" "Soul Core of Jiquani" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb"
     SetFontSize 43
     SetTextColor 255 255 255 255
     SetBorderColor 255 215 0 255
@@ -185,8 +185,16 @@ Show
     SetBorderColor 200 0 0
     SetFontSize 45
     BaseType == "Drakeskin Boots" "Daggerfoot Shoes" "Cryptic Leggings" "Blacksteel Sabatons" "Sekhema Sandals" "Sandsworn Sandals" "Quickslip Shoes" "Dragonscale Boots" "Tasalian Greaves" "Vaal Greaves"
-    Rarity Normal Rare
+    Rarity Normal
     ItemLevel >= 78
+
+Show
+    SetBackgroundColor 60 0 0
+    SetBorderColor 200 0 0
+    SetFontSize 45
+    BaseType == "Drakeskin Boots" "Daggerfoot Shoes" "Cryptic Leggings" "Blacksteel Sabatons" "Sekhema Sandals" "Sandsworn Sandals" "Quickslip Shoes" "Dragonscale Boots" "Tasalian Greaves" "Vaal Greaves"
+    Rarity Rare
+    ItemLevel >= 82
 
 Show
     SetBackgroundColor 60 0 0
@@ -1081,6 +1089,96 @@ Show # $type->decorators->rareeg $tier->corruptedraresimplicit !exotics_corrupth
 #	AreaLevel >= 65
 #	SetFontSize 18
 #	SetBackgroundColor 20 20 0 0
+
+# ======================================================================
+
+# [저레벨 마법·희귀 정리] 일반 장비 ilvl 81 이하 / 반지·목걸이 ilvl 80 이하 숨김
+
+# 상단 [[0200]] 엑조틱, [[0300]] 초과소켓/초과퀄리티/2중타락, [[0400]] 감정 고티어는 이미 유지됨
+
+# ======================================================================
+
+# [일반 장비 ilvl 81 이하 예외] 최상위 베이스 미확인 5티어(T5) 마법·희귀 유지
+Show
+    ItemLevel <= 81
+    AreaLevel >= 65
+    UnidentifiedItemTier >= 5
+    Rarity Magic Rare
+    Class == "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"
+    BaseType == "Amethyst Ring" "Breach Ring" "Gold Amulet" "Prismatic Ring" "Solar Amulet" "Stellar Amulet"
+    SetFontSize 42
+    SetTextColor 0 240 190 255
+    SetBorderColor 0 240 190 255
+    SetBackgroundColor 0 75 30 255
+    PlayAlertSound 3 300
+    PlayEffect Blue
+    MinimapIcon 0 Blue Diamond
+
+# [반지·목걸이 ilvl 80 이하 예외] 최상위 베이스 미확인 5티어(T5) 마법·희귀 유지
+Show
+    ItemLevel <= 80
+    AreaLevel >= 65
+    UnidentifiedItemTier >= 5
+    Rarity Magic Rare
+    Class == "Amulets" "Rings"
+    BaseType == "Amethyst Ring" "Breach Ring" "Gold Amulet" "Prismatic Ring" "Solar Amulet" "Stellar Amulet"
+    SetFontSize 42
+    SetTextColor 0 240 190 255
+    SetBorderColor 0 240 190 255
+    SetBackgroundColor 0 75 30 255
+    PlayAlertSound 3 300
+    PlayEffect Blue
+    MinimapIcon 0 Blue Diamond
+
+# [일반 장비 ilvl 81 이하 예외] 특별히 비싼 베이스 마법·희귀 유지
+Show
+    ItemLevel <= 81
+    AreaLevel >= 65
+    Rarity Magic Rare
+    Class == "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"
+    BaseType == "Breach Ring" "Solar Amulet"
+    SetFontSize 40
+    SetTextColor 0 240 190 255
+    SetBorderColor 0 240 190 255
+    SetBackgroundColor 0 75 30 255
+    PlayEffect Blue
+    MinimapIcon 1 Blue Diamond
+
+# [반지·목걸이 ilvl 80 이하 예외] 특별히 비싼 베이스 마법·희귀 유지
+Show
+    ItemLevel <= 80
+    AreaLevel >= 65
+    Rarity Magic Rare
+    Class == "Amulets" "Rings"
+    BaseType == "Breach Ring" "Solar Amulet"
+    SetFontSize 40
+    SetTextColor 0 240 190 255
+    SetBorderColor 0 240 190 255
+    SetBackgroundColor 0 75 30 255
+    PlayEffect Blue
+    MinimapIcon 1 Blue Diamond
+
+# [일반 장비 ilvl 81 이하 숨김] 82레벨부터 표시 (주얼·경로석·플라스크·호신부 제외)
+Hide
+    ItemLevel <= 81
+    AreaLevel >= 65
+    Rarity Magic Rare
+    Class == "Belts" "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Quivers" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Traps" "Two Hand Maces" "Two Hand Swords" "Wands"
+    SetFontSize 18
+    SetBorderColor 0 0 0 0
+    SetBackgroundColor 20 20 0 0
+    DisableDropSound True
+
+# [반지·목걸이 ilvl 80 이하 숨김] 81레벨부터 표시
+Hide
+    ItemLevel <= 80
+    AreaLevel >= 65
+    Rarity Magic Rare
+    Class == "Amulets" "Rings"
+    SetFontSize 18
+    SetBorderColor 0 0 0 0
+    SetBackgroundColor 20 20 0 0
+    DisableDropSound True
 
 #===============================================================================================================
 # [[0700]] Economy Crafting Bases
